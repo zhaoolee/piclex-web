@@ -210,6 +210,10 @@ body[data-practice=true] .toast button{pointer-events:auto}
 .listening-movie-title-text,.dictation-translation-text{flex:none;white-space:nowrap}
 .listening-movie-title-text{margin-inline:auto}
 .dictation-translation-text{margin-inline-end:auto}
+/* A hover-capable pointer can read a still-hidden translation while it rests on
+   the control; leaving blurs it again. Touch keeps the explicit toggle so a tap
+   cannot leave a sticky reveal behind. */
+@media(hover:hover){.dictation-translation[data-hidden=true]:hover .dictation-translation-text{filter:blur(0)}}
 .listening-movie-title:focus-visible,.dictation-translation:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
 .sentence-ambience{position:relative;flex:none;margin-left:auto}
 /* The trigger belongs to the photo palette; the popup belongs to the app theme. */

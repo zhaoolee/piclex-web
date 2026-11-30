@@ -213,24 +213,51 @@ test('free dictation starts each sentence with a blurred translation and one fre
  const partial=first.example.slice(0,2).toLowerCase();
  const press=(locator:ReturnType<Page['locator']>)=>info.project.use.hasTouch?locator.tap():locator.click();
  const translation=page.locator('.dictation-translation');
+ const text=translation.locator('span');
  const answer=page.locator('.guided-input');
  const field=answer.locator('input').first();
+ // Park the mouse off every control so a hover reveal cannot linger in the
+ // assertion; touch projects have no desktop hover at all.
+ const leave=async()=>{if(!info.project.use.hasTouch)await page.mouse.move(2,2);};
  await page.goto('/piclex-web/#/deck/'+movie.id+'?module=listening&mode=free&photo='+(first.imageIndex+1)+'&word='+encodeURIComponent(first.id));
  await expect(translation).toHaveAttribute('aria-label','显示中文译文');
+ await expect(text).toHaveCSS('filter','blur(6px)');
  await fillEnglish(field,partial);
+ if(!info.project.use.hasTouch){
+  // Hovering the hidden control is a temporary read: it changes no state,
+  // draft, focus or URL, and leaving blurs the text again.
+  const address=page.url();
+  await translation.hover();
+  await expect(text).toHaveCSS('filter','blur(0px)');
+  await expect(text).toHaveAttribute('aria-hidden','true');
+  await expect(translation).toHaveAttribute('aria-label','显示中文译文');
+  await expect(translation).toHaveAttribute('aria-pressed','true');
+  await expect(field).toHaveValue(partial);
+  await expect(field).toBeFocused();
+  expect(page.url()).toBe(address);
+  await page.mouse.move(2,2);
+  await expect(text).toHaveCSS('filter','blur(6px)');
+  await expect(translation).toHaveAttribute('aria-pressed','true');
+ }
  await press(translation);
- await expect(translation.locator('span')).toHaveCSS('filter','blur(0px)');
+ await expect(text).toHaveCSS('filter','blur(0px)');
  await expect(field).toHaveValue(partial);
  await expect(field).toBeFocused();
+ await leave();
+ await expect(text).toHaveCSS('filter','blur(0px)');
+ await expect(translation).toHaveAttribute('aria-pressed','false');
+ await expect(translation).toHaveAttribute('aria-label','隐藏中文译文，'+first.exampleChinese);
  await press(translation);
  await expect(translation).toHaveAttribute('aria-label','显示中文译文');
  await press(translation);
- await expect(translation.locator('span')).toHaveCSS('filter','blur(0px)');
+ await expect(text).toHaveCSS('filter','blur(0px)');
  await press(page.locator('.photo-open-icon'));
  const gallery=page.getByRole('dialog',{name:'选择照片'});
  await press(gallery.getByRole('button',{name:new RegExp('^照片 '+(second.imageIndex+1)+'(?:，|$)')}));
  await expect(translation).toHaveText(second.exampleChinese);
  await expect(translation).toHaveAttribute('aria-label','显示中文译文');
+ await leave();
+ await expect(text).toHaveCSS('filter','blur(6px)');
  await expect(answer).toHaveCount(1);
  await expect(answer.locator('input')).toHaveCount(2);
  await expect(field).toHaveValue('');

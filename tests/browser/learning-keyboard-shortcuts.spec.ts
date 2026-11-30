@@ -50,12 +50,12 @@ test('learning keyboards show exactly 26 letters and Backspace at desktop and mo
  for(const viewport of [{width:1440,height:1000},{width:390,height:844}]){await page.setViewportSize(viewport);await expectLetterKeyboard(page);}
 });
 
-test('PC Esc and Space keycaps follow the desktop media query without changing button names',async({page},info)=>{
+test('PC Esc and Space keycaps follow the desktop media query while Space stays announced',async({page},info)=>{
  await openCafe(page);
  const esc=page.locator('.esc-keycap').first(),space=page.locator('.space-keycap'),playback=page.getByRole('button',{name:'播放句子和单词',exact:true});
  if(info.project.use.hasTouch){
   await expect(esc).toBeHidden();await expect(space).toBeHidden();
-  await expect(playback).not.toHaveAttribute('aria-keyshortcuts','Space');
+  await expect(playback).toHaveAttribute('aria-keyshortcuts','Space');
   return;
  }
  await expect(page.getByRole('button',{name:'不认识',exact:true})).toBeVisible();
@@ -63,7 +63,7 @@ test('PC Esc and Space keycaps follow the desktop media query without changing b
  await expect(esc).toBeVisible();await expect(space).toBeVisible();
  await page.setViewportSize({width:390,height:844});
  await expect(esc).toBeHidden();await expect(space).toBeHidden();
- await expect(playback).not.toHaveAttribute('aria-keyshortcuts','Space');
+ await expect(playback).toHaveAttribute('aria-keyshortcuts','Space');
 });
 
 test('continuous letter-only input inserts sentence separators in free dictation',async({page})=>{
@@ -133,25 +133,27 @@ test('boundary Backspace returns to the previous guided word and deletes its las
  await expect(first).toBeFocused();await expect(first).toHaveValue('');
 });
 
-test('Space replays exactly once from answer fields and noneditable learning areas; touch has no shortcut',async({page},info)=>{
+async function runSpaceRegression(page:Page){
  await openCafe(page);
- const shortcut=!info.project.use.hasTouch;
- const field=page.getByRole('textbox',{name:'输入英文',exact:true});
- await field.pressSequentially('cr');
+ const field=page.getByRole('textbox',{name:'输入英文',exact:true}),playback=page.locator('.playback-button');
+ await field.pressSequentially('cr');await field.focus();
  await field.evaluate(node=>node.setSelectionRange(1,1));
  await resetSpeech(page);await page.keyboard.press('Space');
  expect(await field.inputValue()).toBe('cr');expect(await selection(page,'.spelling-input')).toBe(1);
- expect(await playCount(page)).toBe(1); // Existing physical spelling shortcut remains available on narrow/touch pages.
+ expect(await playCount(page)).toBe(1);
 
- if(shortcut){
-  await resetSpeech(page);
-  for(const extra of [{repeat:true},{shiftKey:true},{ctrlKey:true},{altKey:true},{metaKey:true},{isComposing:true}])await field.dispatchEvent('keydown',{key:' ',code:'Space',bubbles:true,cancelable:true,...extra});
-  expect(await field.inputValue()).toBe('cr');expect(await selection(page,'.spelling-input')).toBe(1);expect(await playCount(page)).toBe(0);
- }
+ await resetSpeech(page);
+ for(const extra of [{repeat:true},{shiftKey:true},{ctrlKey:true},{altKey:true},{metaKey:true},{isComposing:true}])await field.dispatchEvent('keydown',{key:' ',code:'Space',bubbles:true,cancelable:true,...extra});
+ expect(await field.inputValue()).toBe('cr');expect(await selection(page,'.spelling-input')).toBe(1);expect(await playCount(page)).toBe(0);
+
  await resetSpeech(page);
  await page.locator('.native-practice').evaluate(node=>{(node as HTMLElement).tabIndex=-1;});
  await page.locator('.native-practice').focus();await page.keyboard.press('Space');
- expect(await playCount(page)).toBe(shortcut?1:0);
+ expect(await playCount(page)).toBe(1);
+
+ await playback.focus();
+ await resetSpeech(page);await page.keyboard.press('Space');
+ await expect.poll(()=>playCount(page)).toBe(1);
 
  await page.getByRole('tab',{name:'练听力',exact:true}).click();
  await page.getByLabel('句子练习模式',{exact:true}).selectOption('free');
@@ -160,7 +162,7 @@ test('Space replays exactly once from answer fields and noneditable learning are
  await guided.focus();await guided.pressSequentially('cr');
  const guidedValue=await guided.inputValue();
  await resetSpeech(page);await page.keyboard.press('Space');
- expect(await guided.inputValue()).toBe(guidedValue);expect(await playCount(page)).toBe(shortcut?1:0);
+ expect(await guided.inputValue()).toBe(guidedValue);expect(await playCount(page)).toBe(1);
 
  await page.evaluate(()=>{const [base,query]=location.hash.split('?'),parameters=new URLSearchParams(query||'');parameters.set('difficulty','hard');location.hash=base+'?'+parameters;});
  await expect(page.locator('.guided-input')).toBeVisible();await expect(page.getByRole('textbox',{name:'听写句子',exact:true})).toHaveCount(0);
@@ -170,19 +172,21 @@ test('Space replays exactly once from answer fields and noneditable learning are
  const legacyValue=await legacy.inputValue();
  await resetSpeech(page);await page.keyboard.press('Space');
  expect(await legacy.inputValue()).toBe(legacyValue);expect(await legacy.evaluate((node:HTMLInputElement)=>node.selectionStart)).toBe(1);
- expect(await playCount(page)).toBe(shortcut?1:0);
+ expect(await playCount(page)).toBe(1);
 
  await page.getByLabel('句子练习模式',{exact:true}).selectOption('chunks');
  await page.locator('.native-practice').focus();
  await resetSpeech(page);await page.keyboard.press('Space');
- expect(await playCount(page)).toBe(shortcut?1:0);
+ expect(await playCount(page)).toBe(1);
+}
 
- if(shortcut){
-  const playback=page.locator('.playback-button');await playback.focus();
-  await resetSpeech(page);await page.keyboard.press('Space');
-  await expect.poll(()=>playCount(page)).toBe(1);
- }
-});
+for(const viewport of [{label:'project viewport',narrow:false},{label:'390px mouse viewport',narrow:true}]){
+ test(`Space replays exactly once across spelling, free dictation and chunks at the ${viewport.label}`,async({page},info)=>{
+  test.skip(viewport.narrow&&!!info.project.use.hasTouch,'Touch projects already run at 390px');
+  if(viewport.narrow)await page.setViewportSize({width:390,height:844});
+  await runSpaceRegression(page);
+ });
+}
 
 test('Escape acts once and respects modified, repeated and IME keys, selects, dialogs and chunk menus',async({page},info)=>{
  await openCafe(page);
