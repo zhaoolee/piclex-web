@@ -1,0 +1,62 @@
+.practice-app-download {
+  display: none;
+}
+
+/* Leave room beside both the 560px practice column and the floating tabs. */
+@media (min-width: 840px) and (min-height: 480px) {
+  .practice-app-download {
+    position: fixed;
+    z-index: 4;
+    inset: auto auto calc(12px + env(safe-area-inset-bottom, 0px)) max(clamp(8px, 1vw, 20px), env(safe-area-inset-left, 0px));
+    display: block;
+    width: 124px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 3px 12px #00000012;
+  }
+}
+
+.practice-app-download > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 650;
+  border-radius: inherit;
+}
+
+.practice-app-download-chevron {
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(1px) rotate(225deg);
+}
+
+.practice-app-download [aria-expanded="true"] .practice-app-download-chevron {
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.practice-app-download a {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 0 0 10px;
+  border-radius: 0 0 13px 13px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.practice-app-download a:hover span {
+  text-decoration: underline;
+}
+
+.practice-app-download :is(button, a):focus-visible {
+  outline-offset: -3px;
+}

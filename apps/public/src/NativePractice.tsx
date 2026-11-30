@@ -12,6 +12,7 @@ import useSentenceAmbience from './SentenceAmbience';
 import {listeningPlaylist,listeningNeighbor,repeatModes} from '../../../packages/practice/src/listening.mjs';
 import Dialog from './Dialog';
 import DeckDownload from './DeckDownload';
+import PracticeAppDownload from './PracticeAppDownload';
 import {createCompletionSound} from '../../../packages/learning-ui/src/completion-sound';
 import {usePhotoPalette} from './usePhotoPalette';
 import {NativeIcon as Icon} from '../../../packages/learning-ui/src/NativeIcon';
@@ -405,7 +406,7 @@ export default function NativePractice({deck,openGame,gameBusy,deckChoices,loadP
   // ordinary later gestures have no pending request and must not replay.
   const retryGesture=()=>{if(!audio.retryBlocked()&&audio.blocked)playCurrentRef.current();};
   const excluded='.audio-unlock,.native-header,.module-tabs,.sentence-toolbar,.native-playback,.listening-transport,.listening-metadata,.reading-actions,.reading-next,.native-primary,.sentence-actions,.peek-letter,.photo-open,.native-completion,.native-example,.dictation-translation,.practice-library,[role=dialog]';
-  const click=(event:MouseEvent)=>{const target=event.target as Element|null;if(!event.isTrusted)return;if(target?.closest?.(excluded)){audio.acknowledgeGesture();return;}retryGesture();};
+  const click=(event:MouseEvent)=>{const target=event.target as Element|null;if(!event.isTrusted||target?.closest?.('.practice-app-download'))return;if(target?.closest?.(excluded)){audio.acknowledgeGesture();return;}retryGesture();};
   const key=(event:KeyboardEvent)=>{if(!event.isTrusted||event.repeat||event.isComposing||event.metaKey||event.ctrlKey||event.altKey)return;if(/^[a-z]$/i.test(event.key)||/^Key[A-Z]$/.test(event.code))retryGesture();};
   document.addEventListener('click',click);window.addEventListener('keydown',key,true);
   return ()=>{document.removeEventListener('click',click);window.removeEventListener('keydown',key,true);};
@@ -532,7 +533,7 @@ export default function NativePractice({deck,openGame,gameBusy,deckChoices,loadP
   update();return()=>{cancelAnimationFrame(frame);observer.disconnect();};
  },[state.module,state.mode,desktopKeyboard,!!word?.example,complete]);
  const held=useRef(new Set<number>()),swipe=useRef<{x:number;y:number}|null>(null),suppressPhoto=useRef(0);
- return <main onFocusCapture={e=>{const field=e.target;if(field instanceof HTMLInputElement&&field.matches('.guided-input input'))dictationFocus.current=field;revealFocusedAnswer();}} ref={layoutRoot} style={photoPalette.style} className="native-practice" data-example={!!word?.example} data-module={state.module} data-mode={state.mode} aria-label="学习">
+ return <><main onFocusCapture={e=>{const field=e.target;if(field instanceof HTMLInputElement&&field.matches('.guided-input input'))dictationFocus.current=field;revealFocusedAnswer();}} ref={layoutRoot} style={photoPalette.style} className="native-practice" data-example={!!word?.example} data-module={state.module} data-mode={state.mode} aria-label="学习">
   {imeWarning&&<div className="english-input-warning" role="status">请切换到英语输入法</div>}
   <header className="native-header">{state.module!=='spelling'&&<button className="native-back" aria-label="返回单词学习" onClick={()=>selectModule('spelling')}><Icon name="back"/></button>}<PracticeProgress deckTitle={deck.title} position={state.index} count={deck.words.length} cardPosition={word?word.imageIndex+1:deck.images.length} cardCount={deck.images.length} openLevel={()=>openPanel('level')} openDeck={()=>openPanel('settings')}/><button className="practice-library" aria-label="下载第三方卡组" onClick={()=>openPanel('download')}><strong>下载</strong><small>第三方卡组</small></button></header>
   <div className="module-tabs" role="tablist" aria-label="学习模块">{modules.map(([id,title])=><button role="tab" aria-selected={state.module===id} key={id} onClick={()=>selectModule(id)}>{state.module===id&&<Icon name={id==='spelling'?'keycap':id==='listening'?'headphones':'microphone'}/>}<span>{title}</span></button>)}</div>
@@ -574,7 +575,7 @@ export default function NativePractice({deck,openGame,gameBusy,deckChoices,loadP
       <span className="photo-index">{imageIndex+1}</span>
     </button>;
   })}</div></>}</Dialog>}
- </main>;
+ </main><PracticeAppDownload/></>;
 }
 function Chunk({text,disabled,remove,move}:{text:string;disabled:boolean;remove:()=>void;move:(offset:number)=>void}){
  const [menu,setMenu]=useState(false),timer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined),long=useRef(false);
