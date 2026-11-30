@@ -104,6 +104,30 @@ test('an incoming learning link wins over a pending local module update',async({
  await expect(page.locator('.guided-input')).toBeVisible();await expect(page.getByLabel('听写难度')).toHaveCount(0);
 });
 
+test('all learning modules use the current photo palette for the photo backdrop',async({page},info)=>{
+ await page.addInitScript(()=>Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{
+  getVoices:()=>[],speak(){},cancel(){},pause(){},resume(){},addEventListener(){},removeEventListener(){},
+ }}));
+ const movie=catalog.find((entry:{title:string})=>entry.title==='经典电影台词');
+ const photo=page.locator('.native-card .photo-focus');
+ await page.goto('/piclex-web/#/deck/'+movie.id+'?module=listening&mode=free&photo=1');
+ await expect(photo.locator('.focus-image')).toBeVisible();
+ await expect.poll(()=>photo.evaluate(node=>getComputedStyle(node).getPropertyValue('--photo-background').trim())).not.toBe('');
+ const palette=await photo.evaluate(node=>{
+  const channels=getComputedStyle(node).getPropertyValue('--photo-background').match(/\d+/g)!;
+  return `rgb(${channels.join(', ')})`;
+ });
+ const source=await photo.locator('.focus-image').getAttribute('src');
+ await expect(photo).toHaveCSS('background-color',palette);
+ for(const title of ['拼单词','练口语','练听力']){
+  const tab=page.getByRole('tab',{name:title,exact:true});
+  if(info.project.use.hasTouch)await tab.tap();else await tab.click();
+  await expect(tab).toHaveAttribute('aria-selected','true');
+  await expect(photo.locator('.focus-image')).toHaveAttribute('src',source!);
+  await expect(photo).toHaveCSS('background-color',palette);
+ }
+});
+
 test('movie titles blur independently and follow the current listening photo',async({page},info)=>{
  const movie=catalog.find((entry:{title:string})=>entry.title==='经典电影台词');
  const movies=JSON.parse(fs.readFileSync('apps/public/public/'+movie.payload,'utf8'));
