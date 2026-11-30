@@ -88,6 +88,45 @@ test('advancing in free dictation opens a blank attempt for a saved destination'
  }
 });
 
+test('explicitly choosing a photo restarts only its free dictation attempt',()=>{
+ const first=promptsFor(dialogueDeck)[0];
+ const destination=promptsFor(dialogueDeck).find(p=>p.imageIndex===1);
+ for(const savedAnswer of [
+  {type:'guided',values:['Send','a','request']},
+  {type:'giveUp'},
+  {type:'guided',values:['Se']},
+ ]){
+  let s=act(start('chunks'),{type:'selectWord',index:destination.wordIndex});
+  s=act(s,{type:'sentence',action:{type:'select',id:0}});
+  s=act(s,{type:'mode',value:'free'});
+  s=act(s,{type:'sentence',action:savedAnswer});
+  s=act(s,{type:'selectWord',index:first.wordIndex});
+  s=answer(s,['S']);
+  s=restoreStudy(dialogueDeck,JSON.parse(JSON.stringify(s)));
+  const saved=s.sentences[destination.key],other=s.sentences[first.key];
+  const selection={type:'selectWord',index:destination.wordIndex,restartFreeDictation:true};
+  const reopened=act(s,selection),draft=reopened.sentences[destination.key];
+  assert.equal(reopened.index,destination.wordIndex);
+  assert.equal(promptsFor(dialogueDeck)[reopened.sentenceIndex].key,destination.key);
+  assert.notEqual(saved.freeText,'');
+  assert.equal(draft.freeText,'');
+  assert.equal(draft.guided,null);
+  assert.equal(draft.pending,null);
+  assert.equal(draft.outcomes.free,undefined);
+  assert.equal(draft.checks.free,undefined);
+  assert.ok(!draft.revealed.includes('free'));
+  assert.deepEqual(draft.selected,saved.selected);
+  assert.deepEqual(draft.bank,saved.bank);
+  assert.deepEqual(draft.statistics,saved.statistics);
+  assert.deepEqual(reopened.sentences[first.key],other);
+  assert.deepEqual(reopened.history,s.history);
+
+  const typed=answer(reopened,['S']);
+  assert.deepEqual(typed.sentences[destination.key].guided,['S','','']);
+  assert.equal(act(typed,selection).sentences[destination.key].freeText,'');
+ }
+});
+
 test('a saved draft and direct link to a repeated sentence still open that attempt',()=>{
  const link='#/deck/dialogue?module=listening&photo=1&word=request&mode=free&sentence=1&difficulty=easy';
  let s=applyLearningURL(dialogueDeck,start(),parseLearningURL(link));

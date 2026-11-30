@@ -263,3 +263,46 @@ test('free dictation starts each sentence with a blurred translation and one fre
  await expect(field).toHaveValue('');
  await expect(page.locator('.listening-movie-title')).toHaveAttribute('aria-pressed','false');
 });
+
+test('choosing a photo starts free dictation with empty writable slots',async({page},info)=>{
+ const movie=catalog.find((entry:{title:string})=>entry.title==='经典电影台词');
+ const movies=JSON.parse(fs.readFileSync('apps/public/public/'+movie.payload,'utf8'));
+ const target=movies.words.find((word:{example:string})=>/my mama always said life was like a box of chocolates/i.test(word.example));
+ const other=movies.words.find((word:{imageIndex:number;example:string})=>word.imageIndex!==target?.imageIndex&&word.example==='My precious.');
+ if(!target||!other)throw new Error('Movie deck is missing the two dictation examples');
+ const press=(locator:ReturnType<Page['locator']>)=>info.project.use.hasTouch?locator.tap():locator.click();
+ const gallery=page.getByRole('dialog',{name:'选择照片'});
+ const choose=async(photo:number)=>{
+  await press(page.getByRole('button',{name:'选择照片',exact:true}));
+  await press(gallery.getByRole('button',{name:new RegExp('^照片 '+photo+'(?:，|$)')}));
+  await expect(gallery).toHaveCount(0);
+  await expect.poll(()=>parameters(page.url()).get('photo')).toBe(String(photo));
+ };
+ const fields=page.locator('.guided-input input');
+ const first=fields.first(),giveUp=page.getByRole('button',{name:'听不懂',exact:true});
+ await page.goto('/piclex-web/#/deck/'+movie.id+'?module=listening&mode=free&photo='+(target.imageIndex+1)+'&word='+encodeURIComponent(target.id));
+ await expect(first).toHaveValue('');
+ const slots=await fields.count();
+ await press(giveUp);
+ await expect(first).toHaveValue(/^my$/i);
+ await expect(page.getByRole('button',{name:'下一个',exact:true})).toBeVisible();
+ await choose(other.imageIndex+1);
+ await expect(fields).toHaveCount(2);
+ await fillEnglish(first,'m');
+ await expect(first).toHaveValue('m');
+ await choose(target.imageIndex+1);
+ await expect(fields).toHaveCount(slots);
+ await expect(first).toHaveValue('');
+ expect(await fields.evaluateAll(nodes=>nodes.map(node=>(node as HTMLInputElement).value))).toEqual(Array(slots).fill(''));
+ await expect(giveUp).toBeVisible();
+ await expect(first).toBeFocused();
+
+ await fillEnglish(first,'my');
+ await expect(fields.nth(1)).toBeFocused();
+ await choose(target.imageIndex+1);
+ await expect(first).toHaveValue('');
+ await expect(first).toBeFocused();
+ await fillEnglish(first,'m');
+ await page.reload();
+ await expect(first).toHaveValue('m');
+});

@@ -16,6 +16,14 @@ function pause(s){s.pending=null;for(const value of Object.values(s.sentences))v
 // A revisited finished dictation starts a writable attempt instead of restoring
 // terminal controls. Only that sentence's dictation state is discarded.
 function forgetSentence(s,prompts,index){const prompt=prompts[index];if(!prompt)return false;s.sentences={...s.sentences,[prompt.key]:newSentence(prompt)};s.sentenceFinished=false;return true;}
+function resetFreeDictation(draft){
+ if(!draft)return;
+ draft.freeText='';
+ draft.guided=null;
+ delete draft.checks.free;
+ delete draft.outcomes.free;
+ draft.revealed=draft.revealed.filter(mode=>mode!=='free');
+}
 // A reopened word starts a writable attempt; quick mode still blanks its known mistakes.
 function reopen(s,word){const mistakes=s.quick?s.history[word.id]?.mistakes:null;s.words[word.id]={input:'',hadMistake:false,result:null,quickIndices:mistakes?.length?mistakes:null};}
 export function restoreStudyFromStorage(deck, read) {
@@ -136,13 +144,24 @@ export function reduceStudy(deck,s,action,preparedPrompts){
  if(action.type==='restart') {const n=newStudy(deck);if(next.quick)while(deck.words[n.index]&&next.history[deck.words[n.index].id]?.mastered)n.index++;const restarted={...n,...(s.captureScopes?{captureScopes:s.captureScopes,captureWordOrder:s.captureWordOrder,capturePromptOrder:s.capturePromptOrder}:{}),module:s.module,history:next.history,quick:next.quick,hiddenChinese:next.hiddenChinese,rate:next.rate,mode:next.mode,round:s.round+1};restarted.sentenceIndex=indexForMode(n.sentenceIndex);if(restarted.module==='spelling'&&restarted.quick)prepare(deck,restarted);return restarted;}
  if(action.type==='selectWord'&&Number.isInteger(action.index)&&deck.words[action.index]){
   const listeningFinished=s.sentenceFinished&&s.module==='listening';
-  if(action.index===s.index){
-   if(!s.sentenceFinished)return s;
-   if(listeningFinished){const at=promptIndex(prompts,deck,action.index),target=indexForMode(at>=0?at:s.sentenceIndex);if(forgetSentence(next,prompts,target)){next.sentenceIndex=target;pause(next);return next;}}
-   next.sentenceFinished=false;pause(next);return next;
+  const sameWord=action.index===s.index;
+  const restartFreeDictation=action.restartFreeDictation===true&&s.module==='listening'&&s.mode==='free';
+  if(sameWord&&!s.sentenceFinished&&!restartFreeDictation)return s;
+  if(sameWord)pause(next);else navigate(action.index);
+  let target=s.sentenceIndex;
+  if(!sameWord||listeningFinished){
+   const at=promptIndex(prompts,deck,action.index);
+   target=indexForMode(sameWord&&at<0?s.sentenceIndex:at);
   }
-  navigate(action.index);
-  const at=indexForMode(promptIndex(prompts,deck,action.index));if(at>=0){next.sentenceIndex=at;next.sentenceFinished=false;if(listeningFinished)forgetSentence(next,prompts,at);}return next;
+  if(sameWord||target>=0)next.sentenceFinished=false;
+  const prompt=prompts[target];
+  if(prompt){
+   next.sentenceIndex=target;
+   if(restartFreeDictation){
+    if(prompt.imageIndex===deck.words[action.index].imageIndex)resetFreeDictation(next.sentences[prompt.key]);
+   }else if(listeningFinished)forgetSentence(next,prompts,target);
+  }
+  return next;
  }
  if(action.type==='retryWord'&&word&&s.module==='spelling'&&s.words[word.id]?.result){reopen(next,word);pause(next);return next;}
  if(action.type==='listeningJump'&&s.module==='listening'&&s.mode==='listening'&&Number.isInteger(action.index)&&prompts[action.index]){next.sentenceIndex=action.index;next.sentenceFinished=false;navigate(prompts[action.index].wordIndex);return next;}
@@ -154,15 +173,9 @@ export function reduceStudy(deck,s,action,preparedPrompts){
   let index=s.sentenceIndex+1;
   if(s.mode==='free')while(prompts[index]?.repeatedOnPhoto||indexForMode(index)!==index)index++;
   if(index<prompts.length){
-   const target=prompts[index],saved=next.sentences[target.key];
+   const target=prompts[index];
    // Forward navigation starts a fresh free-dictation attempt on the destination.
-   if(s.mode==='free'&&saved){
-    saved.freeText='';
-    saved.guided=null;
-    delete saved.checks.free;
-    delete saved.outcomes.free;
-    saved.revealed=saved.revealed.filter(mode=>mode!=='free');
-   }
+   if(s.mode==='free')resetFreeDictation(next.sentences[target.key]);
    next.sentenceIndex=index;
    navigate(target.wordIndex);
   }else {next.sentenceFinished=true;pause(next);}
