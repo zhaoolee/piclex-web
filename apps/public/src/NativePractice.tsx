@@ -66,17 +66,16 @@ function revealFocusedAnswer(){
  else if(box.top<area.top)body.scrollTop+=box.top-area.top-4;
 }
 function SpeakerIcon(){return <Icon name="sound"/>;}
-function MutedSpeakerIcon(){return <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4z"/><path d="m15.5 9.5 5 5m0-5-5 5"/></svg>;}
 function BookshelfIcon(){
- return <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round">
-  <rect x="2.9" y="6.7" width="3" height="13.3" rx="1.05"/>
-  <rect x="7.3" y="8.6" width="3.3" height="11.4" rx="1.05"/>
-  <path d="M8.1 12h1.7M8.1 17h1.7"/>
-  <rect x="12.1" y="4.5" width="3.2" height="15.5" rx="1.05"/>
-  <path d="M13 7.5h1.4"/>
-  <rect x="18" y="6" width="3.2" height="14" rx="1.05" transform="rotate(-4.5 19.6 20)"/>
+ return <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round">
+  <path d="M3 21V7a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v14H3z"/>
+  <path d="M7 9.5h6V21H7"/>
+  <path d="M13 21V4.5a1 1 0 0 1 1-1h2.4a1 1 0 0 1 1 1V21H13z"/>
+  <path d="M8.8 12h2.4m-2.4 6h2.4"/>
+  <rect x="18.8" y="6.3" width="3.6" height="14.7" rx="1" transform="rotate(-6 20.6 21)"/>
  </svg>;
 }
+function MutedSpeakerIcon(){return <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4z"/><path d="m15.5 9.5 5 5m0-5-5 5"/></svg>;}
 // One blurred reveal control for the photo title and the dictation translation.
 // Each instance owns its own hidden state and keeps the caller's layout classes.
 function BlurredTextToggle({text,className,textClassName,showLabel,hideLabel,initiallyHidden=false}:{text:string;className:string;textClassName:string;showLabel:string;hideLabel:string;initiallyHidden?:boolean}){
