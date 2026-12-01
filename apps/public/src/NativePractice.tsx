@@ -147,7 +147,7 @@ function SentenceLine({sentence,target,translation,hidden,position,open}:{senten
  const display=useMemo(()=>exampleTokens(sentence,target),[sentence,target]),words=useMemo(()=>exampleWords(sentence),[sentence]),index=words.findIndex(w=>position>=w.start&&position<w.end),highlight=tokenForWord(display,index);
  return <button className="native-example" onClick={open} aria-label="查看例句并练口语"><span>{display.map((t,i)=><span key={i} className={i===highlight?'spoken-word':''}>{t.text} </span>)}</span>{!hidden&&<small>{maskExample(translation,target)}</small>}</button>;
 }
-function GuidedInput({sentence,value,disabled,feedbackActive,deckWord,deckMeaning,onChange,onWarning,onComposing,onSubmit,onVirtualKey}:{sentence:string;value:string[];disabled:boolean;feedbackActive:boolean;deckWord:string;deckMeaning:string;onChange:(values:string[])=>void;onWarning:(show:boolean)=>void;onComposing:(active:boolean)=>void;onSubmit:()=>void;onVirtualKey:(key:string)=>void}){
+function GuidedInput({sentence,value,disabled,feedbackActive,deckWord,deckMeaning,onChange,onWarning,onComposing,onSubmit,onVirtualKey,focusField}:{sentence:string;value:string[];disabled:boolean;feedbackActive:boolean;deckWord:string;deckMeaning:string;onChange:(values:string[])=>void;onWarning:(show:boolean)=>void;onComposing:(active:boolean)=>void;onSubmit:()=>void;onVirtualKey:(key:string)=>void;focusField:(field:HTMLInputElement)=>void}){
  const words:string[]=writtenWords(sentence),inputs=useRef<(HTMLInputElement|null)[]>([]);
  const {peek:wordPeek,begin,hover,cancel,consumeClick}=useWordPeek(`${sentence}|${disabled}`,!disabled);
  const target=(word:string,node:Element)=>()=>({word,anchor:node.getBoundingClientRect(),meaning:normalizeDefinitionWord(word)===normalizeDefinitionWord(deckWord)?deckMeaning:undefined});
@@ -178,10 +178,13 @@ function GuidedInput({sentence,value,disabled,feedbackActive,deckWord,deckMeanin
      updated[i]=next;
      onChange(updated);
      const later=value.some((v,j)=>j>i&&isGuidedWordEditable(words[j])&&!!v?.trim());
-     if(advance&&!later&&typed.length<capacity&&letterGroups(next).length>=capacity)nextField()?.focus({preventScroll:true});
+     if(advance&&!later&&typed.length<capacity&&letterGroups(next).length>=capacity){
+      const field=nextField();
+      if(field)focusField(field);
+     }
     }}
     onPaste={e=>{const text=e.clipboardData.getData('text');if(!/\s/.test(text))return;e.preventDefault();pasteWords(i,text);}}
-    onKeyDown={e=>{if(e.nativeEvent.isComposing||e.key!=='Enter')return;e.preventDefault();const next=disabled?null:nextField();if(next)next.focus({preventScroll:true});else onSubmit();}}/>
+    onKeyDown={e=>{if(e.nativeEvent.isComposing||e.key!=='Enter')return;e.preventDefault();const next=disabled?null:nextField();if(next)focusField(next);else onSubmit();}}/>
    <GuidedLetters expected={expected} typed={typed} active={feedbackActive} sentenceComplete={disabled}/>
   </label>;
  })}<WordPeekTooltip peek={wordPeek}/></div>;
@@ -318,6 +321,17 @@ export default function NativePractice({deck,openGame,gameBusy,deckChoices,loadP
   document.addEventListener('visibilitychange',visibility,true);window.addEventListener('pagehide',leave,true);
   return()=>{document.removeEventListener('visibilitychange',visibility,true);window.removeEventListener('pagehide',leave,true);};
  },[deck]);
+ const guidedFields=()=>Array.from(layoutRoot.current?.querySelectorAll<HTMLInputElement>('.guided-input input')||[]);
+ const dictationField=(fields:HTMLInputElement[])=>{
+  const preferred=fields.find(field=>field===document.activeElement)||fields.find(field=>field===dictationFocus.current);
+  if(preferred)return preferred;
+  return fields.find((field,index)=>letterGroups(field.value).length<letterGroups(editableSentenceWords[index]).length)||fields[0];
+ };
+ const focusDictationField=(field:HTMLInputElement)=>{
+  // A touch keyboard can temporarily own browser focus. Keep the intended word.
+  dictationFocus.current=field;
+  if(field!==document.activeElement)field.focus({preventScroll:true});
+ };
  const focusAnswer=()=>{
   if(state.module==='spelling'){
    const field=input.current;
@@ -327,14 +341,12 @@ export default function NativePractice({deck,openGame,gameBusy,deckChoices,loadP
    }
    return;
   }
-  const fields=[...(layoutRoot.current?.querySelectorAll<HTMLInputElement>('.guided-input input')||[])];
-  const words=freeDictation?editableSentenceWords:[];
-  const incomplete=words.length
-   ? fields.find((node,i)=>node.value.replace(/[^\p{L}\p{N}]/gu,'').length<words[i].replace(/[^\p{L}\p{N}]/gu,'').length)
-   : fields.find(node=>!node.value);
-  const remembered=freeDictation?fields.find(node=>node===dictationFocus.current):undefined;
-  const target=fields.find(node=>node===document.activeElement)||remembered||incomplete||fields[0];
-  if(target&&target!==document.activeElement){target.focus({preventScroll:true});if(target!==remembered)target.setSelectionRange(target.value.length,target.value.length);}
+  const target=dictationField(guidedFields());
+  if(target&&target!==document.activeElement){
+   const restoreCaret=target===dictationFocus.current;
+   focusDictationField(target);
+   if(!restoreCaret)target.setSelectionRange(target.value.length,target.value.length);
+  }
  };
  useLayoutEffect(()=>{
   if(!freeDictation||!active||!prompt||state.sentenceFinished||sentenceResult)return;
@@ -488,9 +500,9 @@ export default function NativePractice({deck,openGame,gameBusy,deckChoices,loadP
   }else if(state.module==='listening'&&state.mode==='free'&&!state.sentenceFinished){
    if(pressed===' ')return;
    if(sentenceResult){if(pressed==='Enter'&&sentence.pending!==state.mode)dispatch({type:'sentenceNext'});return;}
-   const inputs=[...(layoutRoot.current?.querySelectorAll<HTMLInputElement>('.guided-input input')||[])];
-   const target=inputs.find(node=>node===document.activeElement)||inputs.find(node=>!node.value)||inputs[0];if(!target)return;
-   target.focus({preventScroll:true});
+   const inputs=guidedFields();
+   const target=dictationField(inputs);if(!target)return;
+   focusDictationField(target);
    const index=inputs.indexOf(target);
    const edit=(field:HTMLInputElement,key:string)=>prompt?editDictationText((editableSentenceWords[inputs.indexOf(field)]||'').replace(/['’‘]/g,''),field.value,field.selectionStart,field.selectionEnd,key):editKeyboardText(field.value,field.selectionStart,field.selectionEnd,key);
    const commit=(field:HTMLInputElement,edited:{value:string;cursor:number})=>{
@@ -499,9 +511,9 @@ export default function NativePractice({deck,openGame,gameBusy,deckChoices,loadP
    };
    if(pressed==='Escape'){act({type:'giveUp'});return;}
    if(pressed==='Backspace'&&target.selectionStart===target.selectionEnd&&target.selectionStart===0){
-    const previous=inputs[index-1];if(previous){previous.focus({preventScroll:true});previous.setSelectionRange(previous.value.length,previous.value.length);const edited=edit(previous,'Backspace');if(edited)commit(previous,edited);}return;
+    const previous=inputs[index-1];if(previous){focusDictationField(previous);previous.setSelectionRange(previous.value.length,previous.value.length);const edited=edit(previous,'Backspace');if(edited)commit(previous,edited);}return;
    }
-   if(pressed==='Enter'){const next=inputs[index+1];if(next)next.focus({preventScroll:true});else act({type:'submit'});return;}
+   if(pressed==='Enter'){const next=inputs[index+1];if(next)focusDictationField(next);else act({type:'submit'});return;}
    const edited=edit(target,pressed);if(!edited)return;commit(target,edited);
   }
  };
@@ -559,7 +571,7 @@ export default function NativePractice({deck,openGame,gameBusy,deckChoices,loadP
     </article>
     {state.module==='spelling'&&word.example&&<SentenceLine sentence={word.example} target={word.english} translation={word.exampleChinese} hidden={state.hiddenChinese} position={audio.position} open={()=>selectModule('speaking')}/>}
     {state.module==='listening'&&(!prompt?<p className="native-unavailable">这张卡片没有可练习的例句。</p>:state.sentenceFinished?<section className="native-completion"><h2>本轮句子练习完成</h2><p>已到达卡组末尾。</p>{challengePrompt&&!state.sentences[challengePrompt.key]?.outcomes.free&&<button className="native-button" onClick={()=>dispatch({type:'dictationChallenge'})}>挑战这句自由听写</button>}<button className="native-primary" onClick={()=>dispatch({type:'dictationRestart'})}>再听写一轮</button><button className="native-button" onClick={()=>selectModule('spelling')}>返回单词学习</button></section>:<section className="sentence-content" aria-label={modes.find(([id])=>id===state.mode)?.[1]}>
-     {state.mode==='listening'?<><p className="listening-sentence">{exampleWords(prompt.sentence).map((w,i)=><span className={audio.position>=w.start&&audio.position<w.end?'spoken-word':''} key={i}>{w.text} </span>)}</p><p className="muted">{prompt.translation}</p>{audio.preparing&&<p className="small muted" role="status">正在准备当前句，准备好后立即播放</p>}{audio.error&&<p role="alert">{audio.error}</p>}</>:state.mode==='chunks'?<><p className="chunk-instruction">{sentence.selected.length?'点词块可撤回，长按或右键可调整位置':'听一句，点选词块拼成句子'}</p><div className="chunk-answer" aria-label="已选词块">{sentence.selected.map((id:number)=><Chunk key={id} text={sentence.chunks[id].text} disabled={!!sentenceResult} remove={()=>act({type:'remove',id})} move={offset=>act({type:'move',id,offset})}/>)}</div><div className="chunk-bank" aria-label="待选词块">{sentence.bank.filter((id:number)=>!sentence.selected.includes(id)).map((id:number)=><button className="chunk" key={id} disabled={!!sentenceResult} onClick={()=>act({type:'select',id})}>{sentence.chunks[id].text}</button>)}</div></> :<GuidedInput key={`${prompt.key}:${dictationAttempt}`} deckWord={deck.words[prompt.wordIndex].english} deckMeaning={deck.words[prompt.wordIndex].chinese} onVirtualKey={virtualPress} sentence={prompt.sentence} value={sentence.guided||sentenceWords.map((_:string,i:number)=>writtenWords(sentence.freeText)[i]||'')} disabled={!!sentenceResult} feedbackActive={active&&!revealed} onWarning={setImeWarning} onComposing={setComposing} onSubmit={()=>{if(!sentenceResult)act({type:'submit'});else if(sentence.pending!==state.mode)dispatch({type:'sentenceNext'});}} onChange={values=>act({type:'guided',values})}/>}
+     {state.mode==='listening'?<><p className="listening-sentence">{exampleWords(prompt.sentence).map((w,i)=><span className={audio.position>=w.start&&audio.position<w.end?'spoken-word':''} key={i}>{w.text} </span>)}</p><p className="muted">{prompt.translation}</p>{audio.preparing&&<p className="small muted" role="status">正在准备当前句，准备好后立即播放</p>}{audio.error&&<p role="alert">{audio.error}</p>}</>:state.mode==='chunks'?<><p className="chunk-instruction">{sentence.selected.length?'点词块可撤回，长按或右键可调整位置':'听一句，点选词块拼成句子'}</p><div className="chunk-answer" aria-label="已选词块">{sentence.selected.map((id:number)=><Chunk key={id} text={sentence.chunks[id].text} disabled={!!sentenceResult} remove={()=>act({type:'remove',id})} move={offset=>act({type:'move',id,offset})}/>)}</div><div className="chunk-bank" aria-label="待选词块">{sentence.bank.filter((id:number)=>!sentence.selected.includes(id)).map((id:number)=><button className="chunk" key={id} disabled={!!sentenceResult} onClick={()=>act({type:'select',id})}>{sentence.chunks[id].text}</button>)}</div></> :<GuidedInput key={`${prompt.key}:${dictationAttempt}`} deckWord={deck.words[prompt.wordIndex].english} deckMeaning={deck.words[prompt.wordIndex].chinese} onVirtualKey={virtualPress} focusField={focusDictationField} sentence={prompt.sentence} value={sentence.guided||sentenceWords.map((_:string,i:number)=>writtenWords(sentence.freeText)[i]||'')} disabled={!!sentenceResult} feedbackActive={active&&!revealed} onWarning={setImeWarning} onComposing={setComposing} onSubmit={()=>{if(!sentenceResult)act({type:'submit'});else if(sentence.pending!==state.mode)dispatch({type:'sentenceNext'});}} onChange={values=>act({type:'guided',values})}/>}
      {dictationTranslation&&<DictationTranslation key={`translation:${prompt.key}`} text={dictationTranslation}/>}
      {sentenceResult==='assisted'?<p className="sentence-feedback" role="status">参考答案</p>:check&&!check.isCorrect&&<div className="sentence-feedback" role="status"><strong>再听一次，试着修改答案</strong>{state.mode==='chunks'?<p>词块顺序还需要调整。</p>:<><div className="sentence-diff">{check.edits.map((edit:any,i:number)=><span key={i} className={edit.kind==='match'?'matched':'needs-work'}>{edit.kind==='match'?edit.actual:edit.kind==='omission'?revealed?`遗漏：${edit.expected}`:'遗漏一词':edit.kind==='addition'?`多余：${edit.actual}`:revealed?`${edit.actual} → ${edit.expected}`:`替换：${edit.actual}`}</span>)}</div><button className="text-button" onClick={()=>act({type:revealed?'retry':'reveal'})}>{revealed?'重新拼写':'显示答案'}</button></>}</div>}
      {revealed&&<div className="standard-answer"><p>{prompt.sentence}</p><p className="muted">{prompt.translation}</p></div>}

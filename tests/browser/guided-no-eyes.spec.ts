@@ -2,6 +2,40 @@ import {test,expect} from '@playwright/test';
 import fs from 'node:fs';
 import {fillEnglish} from './helpers/spelling';
 const catalog=JSON.parse(fs.readFileSync('apps/public/public/library/catalog.json','utf8')),card=catalog.find((c:any)=>c.title==='程序员工作英语');
+
+test('touch dictation keeps typing in the same word when the input loses focus',async({page},info)=>{
+ test.skip(!info.project.use.hasTouch,'Touch input contract');
+ await page.goto('/piclex-web/#/deck/b33417a7-0f7e-4081-be35-2fe44d9d30c4?module=listening&photo=2&word=9c936733-aaf4-4e93-a58b-8f968797b77b%3A2&mode=free&sentence=1&sentenceWord=9c936733-aaf4-4e93-a58b-8f968797b77b%3A0&difficulty=easy');
+ const fields=page.locator('.guided-input input'),words=page.locator('.guided-input .guided-letters');
+ const keyboard=page.getByRole('region',{name:'虚拟键盘'});
+ const tap=async(name:string)=>{
+  // In-app mobile browsers can release native focus between taps.
+  await page.evaluate(()=>(document.activeElement as HTMLElement|null)?.blur());
+  expect(await page.evaluate(()=>document.activeElement?.matches('.guided-input input'))).toBe(false);
+  await keyboard.getByRole('button',{name,exact:true}).tap();
+ };
+ await expect(fields.first()).toBeVisible();
+ await tap('按键 I');
+ await tap('按键 V');
+ await expect(fields.first()).toHaveValue('iv');
+ await expect(words.first()).toHaveText("i'v");
+ await expect(fields.nth(1)).toHaveValue('');
+ await tap('按键 Y');
+ await tap('按键 Z');
+ await expect(fields.nth(1)).toHaveValue('yz');
+ await expect(fields.nth(2)).toHaveValue('');
+ await tap('退格');
+ await expect(fields.nth(1)).toHaveValue('y');
+ await fields.nth(2).tap();
+ await tap('按键 M');
+ await expect(fields.nth(2)).toHaveValue('m');
+ await expect(fields.nth(1)).toHaveValue('y');
+ await page.reload();
+ await expect(fields.first()).toHaveValue('iv');
+ await expect(fields.nth(1)).toHaveValue('y');
+ await expect(fields.nth(2)).toHaveValue('m');
+});
+
 test('easy has no eye controls or reserved row; word hold preserves bilingual help and input',async({page},info)=>{
  await page.goto('/piclex-web/#/deck/'+card.id+'?module=listening&mode=free&difficulty=easy');
  const words=page.locator('.guided-word'),fields=words.locator('input'),tooltip=page.getByRole('tooltip');await expect(words).toHaveCount(3);
