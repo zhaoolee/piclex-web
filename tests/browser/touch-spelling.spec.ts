@@ -14,8 +14,11 @@ test('touch spelling keeps the OS keyboard disabled through taps, next word and 
  await keyboard.getByRole('button',{name:'退格',exact:true}).tap();await expect(input).toHaveValue('c');
  const tabs=page.getByRole('navigation',{name:'底部导航'});await tabs.getByRole('button',{name:'设置',exact:true}).tap();await tabs.getByRole('button',{name:'学习',exact:true}).tap();await protectedInput();await expect(input).toHaveValue('c');
  await page.getByRole('button',{name:'当前卡组，学习设置',exact:true}).tap();await page.getByRole('button',{name:'关闭',exact:true}).tap();await protectedInput();
+ const currentInput=await input.elementHandle();
  for(const letter of 'roissant')await keyboard.getByRole('button',{name:`按键 ${letter.toUpperCase()}`,exact:true}).tap();
  await expect(page.getByRole('heading',{name:'勺子',exact:true})).toBeVisible();await protectedInput();await expect(input).toHaveValue('');
+ expect(await input.evaluate((node,previous)=>node===previous,currentInput)).toBe(true);
+ await expect(input).toBeFocused();
  expect(await page.evaluate(()=>visualViewport!.height)).toBe(viewport);
  const k=(await keyboard.boundingBox())!,bar=(await tabs.boundingBox())!;expect(k.y+k.height).toBeLessThanOrEqual(bar.y+1);
  expect(await page.locator('.native-practice').evaluate(n=>n.scrollHeight-n.clientHeight)).toBeLessThanOrEqual(1);

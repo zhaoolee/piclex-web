@@ -72,6 +72,52 @@ test('rapid typing preserves the active particle frame instead of resetting the 
  expect(burst.resets).toBe(0);expect(burst.after).toEqual(burst.before);
  await expect(page.locator('.experience-particles')).toHaveCount(0,{timeout:5000});
 });
+test('experience particles draw without remeasuring the meter on each frame',async({page})=>{
+ await page.addInitScript(()=>{
+  const work={reads:0,draws:0};
+  Object.assign(window,{__meterWork:work});
+  const bounds=Element.prototype.getBoundingClientRect;
+  Element.prototype.getBoundingClientRect=function(){
+   if(this.classList.contains('learning-experience'))work.reads++;
+   return bounds.call(this);
+  };
+  const clear=CanvasRenderingContext2D.prototype.clearRect;
+  CanvasRenderingContext2D.prototype.clearRect=function(x,y,width,height){
+   if(this.canvas.classList.contains('experience-particles'))work.draws++;
+   return clear.call(this,x,y,width,height);
+  };
+ });
+ await open(page);
+ await page.locator('.virtual-key[data-key="g"]').click();
+ await expect(page.locator('.experience-particles')).toBeAttached();
+ const result=await page.evaluate(async()=>{
+  const work=(window as Window&{__meterWork?:{reads:number;draws:number}}).__meterWork!;
+  const nextFrame=()=>new Promise<number>(resolve=>requestAnimationFrame(resolve));
+  const before={...work};
+  for(let i=0;i<10;i++)await nextFrame();
+  const steady={reads:work.reads-before.reads,draws:work.draws-before.draws};
+  const beforeSiblingScroll=work.reads;
+  document.querySelector('.virtual-keyboard')!.dispatchEvent(new Event('scroll'));
+  await nextFrame();
+  await nextFrame();
+  return {steady,siblingReads:work.reads-beforeSiblingScroll};
+ });
+ expect(result.steady.draws).toBeGreaterThanOrEqual(8);
+ expect(result.steady.reads).toBeLessThanOrEqual(2);
+ expect(result.siblingReads).toBe(0);
+ // A fresh burst keeps the canvas active on slower browsers during this check.
+ await page.locator('.virtual-key[data-key="l"]').click();
+ const scroll=await page.evaluate(async()=>{
+  const work=(window as Window&{__meterWork?:{reads:number;draws:number}}).__meterWork!;
+  const before={...work};
+  document.querySelector('.native-practice')!.dispatchEvent(new Event('scroll'));
+  await new Promise<number>(resolve=>requestAnimationFrame(resolve));
+  await new Promise<number>(resolve=>requestAnimationFrame(resolve));
+  return {reads:work.reads-before.reads,draws:work.draws-before.draws};
+ });
+ expect(scroll.draws).toBeGreaterThanOrEqual(1);
+ expect(scroll.reads).toBeGreaterThanOrEqual(1);
+});
 test('an immediate page exit and leaving learning flush the last burst without waiting for autosave',async({page})=>{
  await open(page);
  await page.evaluate(()=>{
