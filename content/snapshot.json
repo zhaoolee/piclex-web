@@ -284,14 +284,14 @@
       "deckID": "b33417a7-0f7e-4081-be35-2fe44d9d30c4",
       "title": "经典电影台词",
       "author": "zhaoolee",
-      "description": "每张卡学习一个出现在电影原句中的词，搭配原句、中译与真实电影配图。现有100张卡、100个目标词，持续更新。",
-      "version": 22,
-      "photoCount": 100,
-      "wordCount": 100,
-      "packageURL": "https://piclex.v2fy.com/public/subscriptions/classic-movie-quotes/versions/22/deck-f4bb004d34964873.piclexdeck",
-      "packageBytes": 30354570,
-      "packageSHA256": "f4bb004d34964873bc4971397a562294409f1288201a28c9ad2e68054c977a77",
-      "coverURL": "https://piclex.v2fy.com/public/subscriptions/classic-movie-quotes/versions/22/cover-531f32a58c785ee1.jpg",
+      "description": "每张卡学习一句电影台词，配有原片画面、中译和一个学习词。现有300张，共300句不同台词，持续按每部电影五句更新。新增 300 段 DeepSeek Stella AI 生成的英文朗读。",
+      "version": 31,
+      "photoCount": 300,
+      "wordCount": 1020,
+      "packageURL": "https://piclex.v2fy.com/public/subscriptions/classic-movie-quotes/versions/31/deck-8cb10deae22b4ffa.piclexdeck",
+      "packageBytes": 52827220,
+      "packageSHA256": "8cb10deae22b4ffad231466fce688e6db30a10351dc989bdbe320f2b6a83b541",
+      "coverURL": "https://piclex.v2fy.com/public/subscriptions/classic-movie-quotes/versions/30/cover-531f32a58c785ee1.jpg",
       "access": "public",
       "covers": {
         "landscape": {
@@ -300,7 +300,7 @@
           "height": 1024,
           "bytes": 288243,
           "sha256": "477457adfbd6362b442180a4e3e9ee94d145aa17bf4a5b9ec6e4108ba7f7c373",
-          "url": "https://piclex.v2fy.com/public/subscriptions/classic-movie-quotes/versions/22/cover-landscape-477457adfbd6362b.jpg"
+          "url": "https://piclex.v2fy.com/public/subscriptions/classic-movie-quotes/versions/30/cover-landscape-477457adfbd6362b.jpg"
         },
         "portrait": {
           "mimeType": "image/jpeg",
@@ -308,13 +308,14 @@
           "height": 1536,
           "bytes": 270472,
           "sha256": "531f32a58c785ee1d45d972f53d7bc3a0e58ab51f7f95f85a732536c06698ae0",
-          "url": "https://piclex.v2fy.com/public/subscriptions/classic-movie-quotes/versions/22/cover-portrait-531f32a58c785ee1.jpg"
+          "url": "https://piclex.v2fy.com/public/subscriptions/classic-movie-quotes/versions/30/cover-portrait-531f32a58c785ee1.jpg"
         }
       },
       "minimumIOS": "17.0",
       "sourceURL": "https://piclex.v2fy.com/public/subscriptions/classic-movie-quotes/feed.json",
-      "learningSHA256": "e1fd47b730eb15dc993b22821418dda4b1430ac317d01cfddfcccc2dad5073b8",
+      "learningSHA256": "b23633d03cebe1e0595a735a07ba14d1aa49d0753b6eac90c6d3e6d57cf8fc05",
       "progressAliases": [
+        "e1fd47b730eb15dc993b22821418dda4b1430ac317d01cfddfcccc2dad5073b8",
         "576adf6a93c47e92a198b50c9d9147f13918612f2f249f5817a0f28514a13a05",
         "c9dcbedc3e9233ef1ff0b7a8118cdebd107c4b47967656ef9885dbbd786025b1",
         "bbe741516b2317d4c54fa70750683d9a1e2794d95b985bc55a9702817f1cb189",
@@ -352,7 +353,12 @@
         "5f0911611485cd6e296f73900c978d2183d8dce3ba06756ae6c2a71975ffc8b7",
         "a2e5547a96ecb2bb63fa3ef37fdbb3380bbbf32ad1999546e84611d42c6a5647",
         "9e49e0b124fd3591b808f4781aba67cfee91789b5992a929fe867a07aa821dbd",
-        "ed95b1b3d065b9872882d4fbff3620bc471c8bf0ffc2556cd50e1621c206d957"
+        "ed95b1b3d065b9872882d4fbff3620bc471c8bf0ffc2556cd50e1621c206d957",
+        "81256e614db88c2e88a9ed184f3c37c4217a8a6abe0d7f78c03b67e18229e238",
+        "baa1d3c020ac9f1b079280804d5d74783fb68c3dfa9cf2effc0bda228350d874",
+        "a4f545017633a3bfe6dbbf0dda92f5c26e64bf10098e77dce1c979779ace384e",
+        "cac92d054dd1ff1ee0fdca510fe5f0f198ba5aba5a7d88fc03541bf71c5e1575",
+        "af6a6a35588a8e50d48e1424d40517059b6ef03fcc4f06edc4d01cd1f0022075"
       ]
     }
   ]
