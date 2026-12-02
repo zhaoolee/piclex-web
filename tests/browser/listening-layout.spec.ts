@@ -12,13 +12,14 @@ for(const kind of ['portrait','landscape'])test(`listening preserves the full ${
  }
  await page.getByRole('tab',{name:'练听力',exact:true}).click();
  const mode=page.getByRole('combobox',{name:'句子练习模式'}),image=page.locator('.focus-image'),keyboard=page.getByRole('region',{name:'虚拟键盘'});
- const contained=async()=>{
+ const photo=page.locator('.photo-browse'),sentence=page.locator('.sentence-content'),gallery=page.locator('.photo-open-icon');
+ const contained=async(minimum=info.project.use.hasTouch?139:219)=>{
   await expect(image).toBeVisible();
   await expect.poll(async()=>image.evaluate((img:HTMLImageElement)=>{
    const a=img.getBoundingClientRect(),b=img.parentElement!.getBoundingClientRect();
    return img.naturalWidth>0&&Math.abs(a.width/a.height-img.naturalWidth/img.naturalHeight)<.01&&a.left>=b.left-1&&a.top>=b.top-1&&a.right<=b.right+1&&a.bottom<=b.bottom+1;
   })).toBe(true);
-  expect((await page.locator('.photo-browse').boundingBox())!.height).toBeGreaterThanOrEqual(info.project.use.hasTouch?139:219);
+  await expect.poll(async()=>(await photo.boundingBox())!.height).toBeGreaterThanOrEqual(minimum);
  };
  for(const size of [{width:1280,height:720},{width:1440,height:1000},{width:390,height:844}]){
   await page.setViewportSize(size);await mode.selectOption('free');
@@ -35,8 +36,15 @@ for(const kind of ['portrait','landscape'])test(`listening preserves the full ${
   for(const next of ['chunks','listening']){await mode.selectOption(next);await contained();await expect(keyboard).toHaveCount(0);}
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  }
- await page.setViewportSize({width:390,height:430});await mode.selectOption('free');await expect(page.getByLabel('听写难度')).toHaveCount(0);await contained();
- expect(await page.locator('.native-body').evaluate(el=>el.scrollHeight>el.clientHeight)).toBe(true);
+ await page.setViewportSize({width:390,height:430});await mode.selectOption('free');await expect(page.getByLabel('听写难度')).toHaveCount(0);await contained(54);
+ await expect(gallery).toBeInViewport({ratio:1});
+ await expect(keyboard.getByRole('button',{name:'按键 Q',exact:true})).toBeInViewport({ratio:1});
+ await expect.poll(()=>sentence.evaluate(el=>el.scrollHeight>el.clientHeight)).toBe(true);
+ const origin=await photo.boundingBox();
+ await sentence.evaluate(el=>{el.scrollTop=el.scrollHeight;});
+ expect(await sentence.evaluate(el=>el.scrollTop)).toBeGreaterThan(0);
+ expect(await photo.boundingBox()).toEqual(origin);
+ await expect(gallery).toBeInViewport({ratio:1});
  const fields=page.locator('.guided-input input'),answer=kind==='portrait'?['I','am','still','in','bed']:['A','croissant','is','on','the','wooden','plate'];
  const fillAnswer=async(values:string[])=>{for(const [index,value] of values.entries())await fillEnglish(fields.nth(index),value);};
  await fillAnswer(answer.map(word=>'x'.repeat(word.length)));

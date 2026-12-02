@@ -53,13 +53,13 @@ test('long guided words wrap without covering the next word or reserving an icon
  await page.getByRole('tab',{name:'练听力',exact:true}).click();
  await page.getByLabel('句子练习模式',{exact:true}).selectOption('free');
  const words=page.locator('.guided-word');await expect(words).toHaveCount(3);
- const geometry=await words.nth(1).evaluate(el=>{
+ const geometry=await words.evaluateAll(([,el,next])=>{
   const rect=el.getBoundingClientRect(),letters=[...el.querySelectorAll('.guided-letters i')].map(n=>n.getBoundingClientRect());
-  return {bottom:Math.max(...letters.map(r=>r.bottom)),right:Math.max(...letters.map(r=>r.right)),left:Math.min(...letters.map(r=>r.left)),wordRight:rect.right,wordLeft:rect.left,wordBottom:rect.bottom,padding:getComputedStyle(el).paddingBottom,rows:new Set(letters.map(r=>r.top)).size};
+  return {bottom:Math.max(...letters.map(r=>r.bottom)),right:Math.max(...letters.map(r=>r.right)),left:Math.min(...letters.map(r=>r.left)),wordRight:rect.right,wordLeft:rect.left,wordBottom:rect.bottom,padding:getComputedStyle(el).paddingBottom,rows:new Set(letters.map(r=>r.top)).size,nextTop:next.getBoundingClientRect().top};
  });
  expect(geometry.rows).toBeGreaterThan(1);expect(geometry.bottom).toBeLessThanOrEqual(geometry.wordBottom);expect(geometry.padding).toBe('0px');await expect(page.locator('.peek-letter')).toHaveCount(0);
  expect(geometry.right).toBeLessThanOrEqual(geometry.wordRight);expect(geometry.left).toBeGreaterThanOrEqual(geometry.wordLeft);
- expect((await words.nth(2).boundingBox())!.y).toBeGreaterThan(geometry.bottom);
+ expect(geometry.nextTop).toBeGreaterThan(geometry.bottom);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await words.nth(1).scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('guided-long-word.png')});
 });

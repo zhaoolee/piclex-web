@@ -554,7 +554,8 @@ export default function NativePractice({deck,openGame,gameBusy,deckChoices,loadP
      // Reserve space from the actual pane height, including in the landscape grid.
      // Wrapping and answer feedback change the scroll range without resizing the photo.
      const paneBudget=Math.max(0,body.clientHeight-bodyExtras);
-     const sentenceSpace=Math.min(112,paneBudget/2);
+     const sentenceSpace=getComputedStyle(body).display==='grid'?0:
+       Math.max(Math.min(72,paneBudget/2),Math.min(112,paneBudget-minimum));
      target=Math.floor(Math.min(preferred,matched,paneBudget-sentenceSpace));
     }
     if(state.module==='spelling')spellingPhotoBudget.current={height:root.clientHeight,photo:target};

@@ -135,6 +135,21 @@ body[data-practice=true] .app-tabs{position:absolute}
 .native-practice[data-module=listening] .native-body:has(>.sentence-content){overflow:clip}
 .native-practice[data-module=listening] .sentence-content{flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain;gap:6px}
 .native-practice[data-module=listening] .sentence-content>*{flex-shrink:0}
+@media(max-width:600px) and (max-height:500px){
+ .native-practice[data-module=listening]:has(>.virtual-keyboard) .native-body:has(>.sentence-content){
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);
+  grid-template-rows:minmax(0,1fr);
+  align-items:start;
+  gap:0 8px;
+ }
+ .native-practice[data-module=listening]:has(>.virtual-keyboard) .sentence-content{
+  align-self:stretch;
+ }
+}
+@media(pointer:coarse) and (max-width:600px) and (max-height:500px){
+ .native-practice[data-module=listening]>.virtual-keyboard .virtual-key{height:30px}
+}
 .native-practice:has(.sentence-content) .native-card,
 .native-practice:has(.reading-content) .native-card{flex-shrink:0}
 .native-practice>.virtual-keyboard{position:relative;z-index:2;flex-shrink:0}
