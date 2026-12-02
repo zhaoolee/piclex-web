@@ -49,7 +49,6 @@ body[data-practice=true] .app-tabs{position:absolute}
 .virtual-keyboard{background:var(--surface);padding:6px 4px 2px;gap:5px;margin:4px -4px 0;border-radius:8px}
 .virtual-key{height:34px;background:var(--bg);font-size:17px;border-color:transparent;box-shadow:0 1px 0 var(--line)}
 .native-practice[data-module=listening] .native-body,.native-practice[data-module=speaking] .native-body{flex:1 0 auto;overflow:visible}
-.native-practice[data-module=listening] .sentence-content{flex:none;min-height:0;overflow:visible;gap:6px}
 .native-practice[data-module=listening] .guided-input{min-height:0;gap:4px 12px;padding:8px}
 @media(max-height:900px){.virtual-keyboard{gap:3px;padding-top:4px}.virtual-key{height:26px;font-size:14px}}
 @media(max-width:600px){.native-playback>.native-button{font-size:14px;padding-inline:8px}.chunk{font-size:15px}}
@@ -128,12 +127,14 @@ body[data-practice=true] .app-tabs{position:absolute}
 
 .native-deck-select{width:100%;min-height:44px;max-width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px}
 
-/* The answer controls and every keyboard row own viewport space. Only the
-   photograph / prompt pane scrolls when browser chrome leaves a short screen. */
+/* The answer controls and every keyboard row own viewport space. */
 .native-practice{overflow:hidden}
 .native-practice .native-body,
 .native-practice[data-module=listening] .native-body,
 .native-practice[data-module=speaking] .native-body{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden}
+.native-practice[data-module=listening] .native-body:has(>.sentence-content){overflow:clip}
+.native-practice[data-module=listening] .sentence-content{flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain;gap:6px}
+.native-practice[data-module=listening] .sentence-content>*{flex-shrink:0}
 .native-practice:has(.sentence-content) .native-card,
 .native-practice:has(.reading-content) .native-card{flex-shrink:0}
 .native-practice>.virtual-keyboard{position:relative;z-index:2;flex-shrink:0}

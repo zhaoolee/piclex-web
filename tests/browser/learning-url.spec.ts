@@ -34,6 +34,52 @@ async function expectGalleryIconInset(page:Page){
   return Math.max(Math.abs(overlay.top-box.top-10),Math.abs(box.right-overlay.right-10));
  })).toBeLessThanOrEqual(1);
 }
+test('a long free dictation scrolls below the stationary photo and gallery button',async({page},info)=>{
+ const movie=catalog.find((entry:{title:string})=>entry.title==='经典电影台词');
+ const movies=JSON.parse(fs.readFileSync('apps/public/public/'+movie.payload,'utf8'));
+ const quote='I ate his liver with some fava beans and a nice Chianti.';
+ const word=movies.words.find((item:{example:string})=>item.example===quote);
+ expect(word).toBeTruthy();
+ await page.setViewportSize(info.project.use.hasTouch?{width:390,height:720}:{width:515,height:699});
+ await page.goto('/piclex-web/#/deck/'+movie.id+'?module=listening&mode=free&photo='+(word.imageIndex+1)+'&word='+encodeURIComponent(word.id));
+ const photo=page.locator('.photo-browse'),icon=photo.locator('.photo-open-icon');
+ const pane=page.getByRole('region',{name:'自由听写',exact:true});
+ const footer=page.locator('.sentence-footer');
+ await expectGalleryIconInset(page);
+ await expect(icon).toBeInViewport({ratio:1});
+ await pane.locator('input').last().focus();
+ await expect(pane.locator('input').last()).toBeInViewport({ratio:1});
+ await expect(icon).toBeInViewport({ratio:1});
+ const fixed=()=>Promise.all([photo,icon,footer].map(item=>item.boundingBox()));
+ const before=await fixed();
+
+ await page.getByRole('button',{name:'听不懂',exact:true}).click();
+ const answer=pane.getByText(quote,{exact:true});
+ await expect(answer).toBeAttached();
+ if(info.project.use.hasTouch){
+  await pane.evaluate(node=>node.scrollTop=node.scrollHeight);
+ }else{
+  await pane.hover();
+  await page.mouse.wheel(0,400);
+ }
+ await expect(answer).toBeInViewport({ratio:1});
+ expect(await pane.evaluate(node=>node.scrollTop)).toBeGreaterThan(0);
+ expect(await fixed()).toEqual(before);
+ await expect(icon).toBeInViewport({ratio:1});
+
+ const point=await icon.boundingBox();
+ if(!point)throw new Error('Missing gallery icon after scrolling');
+ const x=point.x+point.width/2,y=point.y+point.height/2;
+ if(info.project.use.hasTouch)await page.touchscreen.tap(x,y);
+ else await page.mouse.click(x,y);
+ const gallery=page.getByRole('dialog',{name:'选择照片'});
+ await expect(gallery).toBeVisible();
+ await gallery.getByRole('button',{name:'关闭',exact:true}).click();
+ await expect(icon).toBeInViewport({ratio:1});
+ await page.getByRole('button',{name:'下一个',exact:true}).click();
+ await expect(answer).toHaveCount(0);
+ await expect.poll(()=>pane.evaluate(node=>node.scrollTop)).toBe(0);
+});
 test('share restores module, photo and sentence in a fresh browser without sender progress',async({page,browser})=>{
  await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async(text:string)=>{(window as any).__shared=text;}}}));
  await page.goto('/piclex-web/#/deck/'+card.id);const input=page.getByRole('textbox',{name:'输入英文',exact:true});await expect(input).toBeVisible();

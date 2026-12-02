@@ -59,11 +59,11 @@ let acceptedSpellingSequence=0;
 function applyRoute(deck:PracticeDeck,state:any,route:ReturnType<typeof parseLearningURL>){const finished=state.sentenceFinished;let next=applyLearningURL(deck,state,route);if(finished&&next.module==='listening'&&route&&(route.photo||route.word||route.sentence))next=reduceStudy(deck,next,{type:'freshSentence',question:studyKey(next)});return next;}
 function readJSON(key:string){try{return JSON.parse(readPreference(key)||'null');}catch{return null;}}
 function revealFocusedAnswer(){
- const field=document.activeElement as HTMLElement|null,body=field?.closest<HTMLElement>('.native-body');
- if(!body||!field?.matches('.guided-input input'))return;
- const area=body.getBoundingClientRect(),box=field.getBoundingClientRect();
- if(box.bottom>area.bottom)body.scrollTop+=box.bottom-area.bottom+4;
- else if(box.top<area.top)body.scrollTop+=box.top-area.top-4;
+ const field=document.activeElement as HTMLElement|null,pane=field?.closest<HTMLElement>('.sentence-content');
+ if(!pane||!field?.matches('.guided-input input'))return;
+ const area=pane.getBoundingClientRect(),box=field.getBoundingClientRect();
+ if(box.bottom>area.bottom)pane.scrollTop+=box.bottom-area.bottom+4;
+ else if(box.top<area.top)pane.scrollTop+=box.top-area.top-4;
 }
 function SpeakerIcon(){return <Icon name="sound"/>;}
 function BookshelfIcon(){
@@ -349,7 +349,7 @@ export default function NativePractice({deck,openGame,gameBusy,deckChoices,loadP
  };
  useLayoutEffect(()=>{
   if(!freeDictation||!active||!prompt||state.sentenceFinished||sentenceResult)return;
-  const interactive='button,a[href],label,summary,input,textarea,select,[contenteditable],[tabindex="0"],[role=button],[role=menuitem],dialog,[role=dialog],.sentence-ambience';
+  const interactive='button,a[href],label,summary,input,textarea,select,[contenteditable],[tabindex="0"]:not(.sentence-content),[role=button],[role=menuitem],dialog,[role=dialog],.sentence-ambience';
   const resume=()=>{
    const root=layoutRoot.current;
    if(!root||document.hidden||!matchMedia('(any-hover: hover) and (any-pointer: fine)').matches||document.querySelector('dialog[open],[role=dialog],.sentence-ambience[open]'))return;
@@ -366,6 +366,10 @@ export default function NativePractice({deck,openGame,gameBusy,deckChoices,loadP
  useEffect(()=>{if(playback&&active&&listenRun)audio.stopPlayback();else audio.stop();audio.clearError();setImeWarning(false);setComposing(false);if(active&&!complete&&state.module!=='spelling')focusAnswer();},[key,panel]);
  useEffect(()=>{setSeek(0);setPass(0);},[prompt?.key,state.module,state.mode]);
  useEffect(()=>{if(audio.error)setListenRun(false);},[audio.error]);
+ useLayoutEffect(()=>{
+  const pane=layoutRoot.current?.querySelector<HTMLElement>('.sentence-content');
+  if(pane)pane.scrollTop=0;
+ },[prompt?.key,state.mode,dictationAttempt]);
  useLayoutEffect(()=>{if(active&&!complete&&(state.module==='spelling'||!state.sentenceFinished))focusAnswer();},[key,panel,active]);
  useEffect(()=>{
   if(!active||!word)return;
@@ -530,28 +534,36 @@ export default function NativePractice({deck,openGame,gameBusy,deckChoices,loadP
  const spellingPhotoBudget=useRef<{height:number;photo:number}|null>(null);
  useLayoutEffect(()=>{
   const root=layoutRoot.current;if(!root)return;
+  const body=root.querySelector<HTMLElement>('.native-body');
+  if(!body)return;
   let frame=0;
   const update=()=>{
    cancelAnimationFrame(frame);
    frame=requestAnimationFrame(()=>{
     const photo=root.querySelector<HTMLElement>('.photo-browse');if(!photo)return;
-    const style=getComputedStyle(root),body=root.querySelector<HTMLElement>('.native-body')!;
+    const style=getComputedStyle(root);
     const height=(node:Element)=>{const s=getComputedStyle(node);return node.getBoundingClientRect().height+parseFloat(s.marginTop)+parseFloat(s.marginBottom);};
-    // Measure real controls, including feedback and wrapped dictation. Preserve a
-    // readable photograph on exceptionally short screens; only those scroll.
+    const sentencePane=body.querySelector('.sentence-content');
     const siblings=[...root.children].filter(n=>n!==body&&getComputedStyle(n).position!=='absolute'&&getComputedStyle(n).position!=='fixed'&&n.tagName!=='DIALOG');
-    const bodyExtras=[...body.children].reduce((sum,n)=>sum+(n.classList.contains('native-card')?height(n)-photo.getBoundingClientRect().height:height(n)),0);
+    const bodyExtras=[...body.children].reduce((sum,n)=>sum+(n.classList.contains('native-card')?height(n)-photo.getBoundingClientRect().height:n===sentencePane?0:height(n)),0);
     const available=root.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom)-parseFloat(style.rowGap)*siblings.length-siblings.reduce((sum,n)=>sum+height(n),0)-bodyExtras;
     const minimum=desktopKeyboard?220:140,preferred=word?.example?330:270;
     const matched=state.module!=='spelling'&&spellingPhotoBudget.current?Math.max(minimum,Math.min(preferred,spellingPhotoBudget.current.photo+root.clientHeight-spellingPhotoBudget.current.height)):preferred;
-    const target=Math.max(minimum,Math.min(preferred,matched,Math.floor(available)));
+    let target=Math.max(minimum,Math.min(preferred,matched,Math.floor(available)));
+    if(sentencePane){
+     // Reserve space from the actual pane height, including in the landscape grid.
+     // Wrapping and answer feedback change the scroll range without resizing the photo.
+     const paneBudget=Math.max(0,body.clientHeight-bodyExtras);
+     const sentenceSpace=Math.min(112,paneBudget/2);
+     target=Math.floor(Math.min(preferred,matched,paneBudget-sentenceSpace));
+    }
     if(state.module==='spelling')spellingPhotoBudget.current={height:root.clientHeight,photo:target};
     if(root.style.getPropertyValue('--photo-height')!==`${target}px`)root.style.setProperty('--photo-height',`${target}px`);
     revealFocusedAnswer();
    });
   };
   const observer=new ResizeObserver(update);
-  for(const element of [root,...root.querySelectorAll('.native-header,.module-tabs,.virtual-keyboard,.native-answer-footer,.native-hint,.sentence-toolbar,.native-example,.sentence-content')])observer.observe(element);
+  for(const element of [root,body,...root.querySelectorAll('.native-header,.module-tabs,.virtual-keyboard,.native-answer-footer,.native-hint,.sentence-toolbar,.native-example,.sentence-content')])observer.observe(element);
   update();return()=>{cancelAnimationFrame(frame);observer.disconnect();};
  },[state.module,state.mode,desktopKeyboard,!!word?.example,complete]);
  const held=useRef(new Set<number>()),swipe=useRef<{x:number;y:number}|null>(null),suppressPhoto=useRef(0);
@@ -569,7 +581,7 @@ export default function NativePractice({deck,openGame,gameBusy,deckChoices,loadP
       {ambienceControl}</div>:null}
     </article>
     {state.module==='spelling'&&word.example&&<SentenceLine sentence={word.example} target={word.english} translation={word.exampleChinese} hidden={state.hiddenChinese} position={audio.position} open={()=>selectModule('speaking')}/>}
-    {state.module==='listening'&&(!prompt?<p className="native-unavailable">这张卡片没有可练习的例句。</p>:state.sentenceFinished?<section className="native-completion"><h2>本轮句子练习完成</h2><p>已到达卡组末尾。</p>{challengePrompt&&!state.sentences[challengePrompt.key]?.outcomes.free&&<button className="native-button" onClick={()=>dispatch({type:'dictationChallenge'})}>挑战这句自由听写</button>}<button className="native-primary" onClick={()=>dispatch({type:'dictationRestart'})}>再听写一轮</button><button className="native-button" onClick={()=>selectModule('spelling')}>返回单词学习</button></section>:<section className="sentence-content" aria-label={modes.find(([id])=>id===state.mode)?.[1]}>
+    {state.module==='listening'&&(!prompt?<p className="native-unavailable">这张卡片没有可练习的例句。</p>:state.sentenceFinished?<section className="native-completion"><h2>本轮句子练习完成</h2><p>已到达卡组末尾。</p>{challengePrompt&&!state.sentences[challengePrompt.key]?.outcomes.free&&<button className="native-button" onClick={()=>dispatch({type:'dictationChallenge'})}>挑战这句自由听写</button>}<button className="native-primary" onClick={()=>dispatch({type:'dictationRestart'})}>再听写一轮</button><button className="native-button" onClick={()=>selectModule('spelling')}>返回单词学习</button></section>:<section className="sentence-content" tabIndex={0} aria-label={modes.find(([id])=>id===state.mode)?.[1]}>
      {state.mode==='listening'?<><p className="listening-sentence">{exampleWords(prompt.sentence).map((w,i)=><span className={audio.position>=w.start&&audio.position<w.end?'spoken-word':''} key={i}>{w.text} </span>)}</p><p className="muted">{prompt.translation}</p>{audio.preparing&&<p className="small muted" role="status">正在准备当前句，准备好后立即播放</p>}{audio.error&&<p role="alert">{audio.error}</p>}</>:state.mode==='chunks'?<><p className="chunk-instruction">{sentence.selected.length?'点词块可撤回，长按或右键可调整位置':'听一句，点选词块拼成句子'}</p><div className="chunk-answer" aria-label="已选词块">{sentence.selected.map((id:number)=><Chunk key={id} text={sentence.chunks[id].text} disabled={!!sentenceResult} remove={()=>act({type:'remove',id})} move={offset=>act({type:'move',id,offset})}/>)}</div><div className="chunk-bank" aria-label="待选词块">{sentence.bank.filter((id:number)=>!sentence.selected.includes(id)).map((id:number)=><button className="chunk" key={id} disabled={!!sentenceResult} onClick={()=>act({type:'select',id})}>{sentence.chunks[id].text}</button>)}</div></> :<GuidedInput key={`${prompt.key}:${dictationAttempt}`} deckWord={deck.words[prompt.wordIndex].english} deckMeaning={deck.words[prompt.wordIndex].chinese} onVirtualKey={virtualPress} focusField={focusDictationField} sentence={prompt.sentence} value={sentence.guided||sentenceWords.map((_:string,i:number)=>writtenWords(sentence.freeText)[i]||'')} disabled={!!sentenceResult} feedbackActive={active&&!revealed} onWarning={setImeWarning} onComposing={setComposing} onSubmit={()=>{if(!sentenceResult)act({type:'submit'});else if(sentence.pending!==state.mode)dispatch({type:'sentenceNext'});}} onChange={values=>act({type:'guided',values})}/>}
      {dictationTranslation&&<DictationTranslation key={`translation:${prompt.key}`} text={dictationTranslation}/>}
      {sentenceResult==='assisted'?<p className="sentence-feedback" role="status">参考答案</p>:check&&!check.isCorrect&&<div className="sentence-feedback" role="status"><strong>再听一次，试着修改答案</strong>{state.mode==='chunks'?<p>词块顺序还需要调整。</p>:<><div className="sentence-diff">{check.edits.map((edit:any,i:number)=><span key={i} className={edit.kind==='match'?'matched':'needs-work'}>{edit.kind==='match'?edit.actual:edit.kind==='omission'?revealed?`遗漏：${edit.expected}`:'遗漏一词':edit.kind==='addition'?`多余：${edit.actual}`:revealed?`${edit.actual} → ${edit.expected}`:`替换：${edit.actual}`}</span>)}</div><button className="text-button" onClick={()=>act({type:revealed?'retry':'reveal'})}>{revealed?'重新拼写':'显示答案'}</button></>}</div>}
