@@ -135,7 +135,7 @@ body[data-practice=true] .app-tabs{position:absolute}
 .native-practice[data-module=listening] .native-body:has(>.sentence-content){overflow:clip}
 .native-practice[data-module=listening] .sentence-content{flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain;gap:6px}
 .native-practice[data-module=listening] .sentence-content>*{flex-shrink:0}
-@media(max-width:600px) and (max-height:500px){
+@media(orientation:portrait) and (max-width:600px) and (max-height:500px){
  .native-practice[data-module=listening]:has(>.virtual-keyboard) .native-body:has(>.sentence-content){
   display:grid;
   grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);
@@ -158,7 +158,8 @@ body[data-practice=true] .app-tabs{position:absolute}
  .native-practice .virtual-key.key-wide{font-size:13px}
  .native-practice .virtual-key.key-space{font-size:12px}
 }
-@media(max-width:600px) and (max-height:740px){
+@media(max-width:600px) and (max-height:740px),
+      (pointer:coarse) and (min-width:601px) and (max-height:450px){
  .native-practice{padding-block:4px;gap:3px}
  .native-header,.native-header .native-back,.practice-progress-battery,.practice-library{height:44px}
  .practice-deck-lane{height:20px}
@@ -172,21 +173,27 @@ body[data-practice=true] .app-tabs{position:absolute}
  .sentence-footer:has(.listening-status){display:flex}
 }
 
+/* Short landscape needs room for the photo without moving the answer dock. */
+@media(pointer:coarse) and (min-width:601px) and (max-height:450px){
+ .native-practice>.virtual-keyboard{gap:2px;margin-block-start:2px;padding-block:2px}
+ .native-practice .virtual-key{height:32px}
+ .native-practice[data-module=spelling] .native-answer{height:44px}
+ .native-practice[data-module=spelling] .virtual-key{height:28px}
+}
+
+/* In short landscape, the full scene opens above the dock. The prompt scrolls
+   into view in the same column when there isn't room for both at once. */
+.native-practice[data-fit-landscape-photo]>.native-body{overflow-anchor:none}
+.native-practice[data-fit-landscape-photo][data-module=listening]>.native-body:has(>.sentence-content){overflow-y:auto;overflow-x:hidden}
+.native-practice[data-fit-landscape-photo][data-module=listening] .sentence-content{flex:none;overflow:visible}
+.native-practice[data-fit-landscape-photo] .photo-open-icon{top:50%;transform:translateY(-50%);width:auto;height:min(44px,calc(100% - 4px));aspect-ratio:1}
+.native-practice[data-fit-landscape-photo] .photo-open-icon svg{max-width:80%;max-height:80%}
+.native-practice[data-fit-landscape-photo] .audio-unlock{top:50%;right:64px;transform:translateY(-50%);width:auto;height:min(34px,calc(100% - 4px));aspect-ratio:1}
+.native-practice[data-fit-landscape-photo] .audio-unlock svg{max-width:80%;max-height:80%}
+
 /* Status notices must not sit over the answer keyboard. */
 body[data-practice=true] .toast{position:absolute;top:8px;bottom:auto;pointer-events:none}
 body[data-practice=true] .toast button{pointer-events:auto}
-/* Landscape touch screens put the scrollable prompt beside the input dock. */
-@media(pointer:coarse) and (min-width:601px) and (max-height:450px){
- .native-practice:has(>.virtual-keyboard){max-width:900px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-template-rows:44px auto minmax(0,1fr);gap:4px 12px;padding-block:4px}
- .native-practice:has(>.virtual-keyboard)>.native-header{grid-column:1;grid-row:1;margin:0}
- .native-practice:has(>.virtual-keyboard)>.module-tabs{grid-column:2;grid-row:1}
- .native-practice:has(>.virtual-keyboard)>.native-body{grid-column:1;grid-row:2/4;height:100%}
- .native-practice:has(>.virtual-keyboard)>.native-answer-footer{grid-column:2;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 6px}
- .native-practice:has(>.virtual-keyboard)>.native-answer-footer>.native-answer{grid-column:1/-1}
- .native-practice:has(>.virtual-keyboard)>.virtual-keyboard{grid-column:2;grid-row:3;align-self:end}
- .native-practice:has(>.virtual-keyboard) .native-button,.native-practice:has(>.virtual-keyboard) .native-primary{font-size:13px;padding-inline:6px}
-}
-
 /* App playback: one stable replay button, with progress clipped inside its surface. */
 .playback-button{position:relative;overflow:hidden;isolation:isolate}
 .playback-label{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:8px}

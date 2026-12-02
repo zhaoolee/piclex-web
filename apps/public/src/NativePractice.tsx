@@ -52,6 +52,11 @@ function recordingFor(words:Word[],prompt?:{wordIndex:number;sentence:string}){
  return word?.example.trim()===prompt.sentence.trim()?word.audio:undefined;
 }
 const StablePhotoFocus=memo(PhotoFocus);
+const shortLandscape=window.matchMedia('(orientation: landscape) and (max-height: 450px)');
+function subscribeToShortLandscape(update:()=>void){
+ shortLandscape.addEventListener('change',update);
+ return()=>shortLandscape.removeEventListener('change',update);
+}
 const classicMovieDeckID='b33417a7-0f7e-4081-be35-2fe44d9d30c4';
 const modes=[['listening','随身听'],['chunks','词块拼句'],['free','自由听写']];
 const modules=[['spelling','拼单词'],['listening','练听力'],['speaking','练口语']];
@@ -59,8 +64,11 @@ let acceptedSpellingSequence=0;
 function applyRoute(deck:PracticeDeck,state:any,route:ReturnType<typeof parseLearningURL>){const finished=state.sentenceFinished;let next=applyLearningURL(deck,state,route);if(finished&&next.module==='listening'&&route&&(route.photo||route.word||route.sentence))next=reduceStudy(deck,next,{type:'freshSentence',question:studyKey(next)});return next;}
 function readJSON(key:string){try{return JSON.parse(readPreference(key)||'null');}catch{return null;}}
 function revealFocusedAnswer(){
- const field=document.activeElement as HTMLElement|null,pane=field?.closest<HTMLElement>('.sentence-content');
- if(!pane||!field?.matches('.guided-input input'))return;
+ const field=document.activeElement;
+ if(!(field instanceof HTMLInputElement)||!field.matches('.guided-input input'))return;
+ const pane=field.closest('[data-fit-landscape-photo]')?
+   field.closest<HTMLElement>('.native-body'):field.closest<HTMLElement>('.sentence-content');
+ if(!pane)return;
  const area=pane.getBoundingClientRect(),box=field.getBoundingClientRect();
  if(box.bottom>area.bottom)pane.scrollTop+=box.bottom-area.bottom+4;
  else if(box.top<area.top)pane.scrollTop+=box.top-area.top-4;
@@ -205,6 +213,8 @@ export default function NativePractice({deck,openGame,gameBusy,deckChoices,loadP
  const [repeat,setRepeat]=useState(()=>readPreference('piclex-web.listening.repeat')||'once'),[onePhoto]=useState(()=>readPreference('piclex-web.listening.single-photo')==='true');
  const [listenRun,setListenRun]=useState(false),[pass,setPass]=useState(0),[seek,setSeek]=useState(0),[seekRevision,setSeekRevision]=useState(0);
  const freeDictation=state.module==='listening'&&state.mode==='free';
+ const landscape=useSyncExternalStore(subscribeToShortLandscape,()=>shortLandscape.matches);
+ const fitLandscapePhoto=landscape&&(state.module==='spelling'||freeDictation);
  const readingContinuation=useRef(false),readingSaved=useRef(new Map<string,ReadingDraft>()),audio=useSpeech(notify),prompts=useMemo(()=>promptsFor(deck),[deck]);
  const prompt=prompts[state.sentenceIndex],word=deck.words[state.index],draft=wordDraft(deck,state),sentence=prompt?(state.sentences[prompt.key]||newSentence(prompt)):null;
  const challengePrompt=state.sentenceFinished&&state.mode==='chunks'?prompts[sentenceIndexForMode(prompts,state.sentenceIndex,'free')]:null;
@@ -223,6 +233,7 @@ export default function NativePractice({deck,openGame,gameBusy,deckChoices,loadP
  const active=visible&&!panel,complete=!word,playback=state.module==='listening'&&state.mode==='listening';
  const sentenceResult=sentence?.outcomes[state.mode],check=sentence?.checks[state.mode],revealed=sentence?.revealed.includes(state.mode);
  const layoutRoot=useRef<HTMLElement>(null),dictationFocus=useRef<HTMLInputElement|null>(null);
+ const focusingAnswer=useRef(false);
  const [dictationAttempt,setDictationAttempt]=useState(0);
  const ambienceControl=useSentenceAmbience({active:active&&!complete&&state.module!=='speaking',speaking:audio.playing});
  const playlist=useMemo(()=>listeningPlaylist(prompts,deck.words,onePhoto,prompt?.key),[prompts,deck.words,onePhoto,prompt?.key]);
@@ -340,10 +351,15 @@ export default function NativePractice({deck,openGame,gameBusy,deckChoices,loadP
    }
    return;
   }
+  // Mode switches may call this after the next exercise has mounted.
+  const showPhoto=layoutRoot.current?.dataset.fitLandscapePhoto==='true';
+  if(showPhoto&&!desktopKeyboard)return;
   const target=dictationField(guidedFields());
   if(target&&target!==document.activeElement){
    const restoreCaret=target===dictationFocus.current;
+   focusingAnswer.current=showPhoto;
    focusDictationField(target);
+   focusingAnswer.current=false;
    if(!restoreCaret)target.setSelectionRange(target.value.length,target.value.length);
   }
  };
@@ -506,6 +522,7 @@ export default function NativePractice({deck,openGame,gameBusy,deckChoices,loadP
    const inputs=guidedFields();
    const target=dictationField(inputs);if(!target)return;
    focusDictationField(target);
+   if(fitLandscapePhoto)revealFocusedAnswer();
    const index=inputs.indexOf(target);
    const edit=(field:HTMLInputElement,key:string)=>prompt?editDictationText((editableSentenceWords[inputs.indexOf(field)]||'').replace(/['’‘]/g,''),field.value,field.selectionStart,field.selectionEnd,key):editKeyboardText(field.value,field.selectionStart,field.selectionEnd,key);
    const commit=(field:HTMLInputElement,edited:{value:string;cursor:number})=>{
@@ -533,6 +550,9 @@ export default function NativePractice({deck,openGame,gameBusy,deckChoices,loadP
  const photoPalette=usePhotoPalette();
  const spellingPhotoBudget=useRef<{height:number;photo:number}|null>(null);
  useLayoutEffect(()=>{
+  if(fitLandscapePhoto)layoutRoot.current?.querySelector('.native-body')?.scrollTo(0,0);
+ },[fitLandscapePhoto,key,state.module,state.mode,word?.id,prompt?.key,dictationAttempt]);
+ useLayoutEffect(()=>{
   const root=layoutRoot.current;if(!root)return;
   const body=root.querySelector<HTMLElement>('.native-body');
   if(!body)return;
@@ -541,6 +561,11 @@ export default function NativePractice({deck,openGame,gameBusy,deckChoices,loadP
    cancelAnimationFrame(frame);
    frame=requestAnimationFrame(()=>{
     const photo=root.querySelector<HTMLElement>('.photo-browse');if(!photo)return;
+    if(fitLandscapePhoto){
+     const fullPhotoHeight=`${Math.max(1,body.clientHeight)}px`;
+     if(root.style.getPropertyValue('--photo-height')!==fullPhotoHeight)root.style.setProperty('--photo-height',fullPhotoHeight);
+     return;
+    }
     const style=getComputedStyle(root);
     const height=(node:Element)=>{const s=getComputedStyle(node);return node.getBoundingClientRect().height+parseFloat(s.marginTop)+parseFloat(s.marginBottom);};
     const sentencePane=body.querySelector('.sentence-content');
@@ -566,16 +591,16 @@ export default function NativePractice({deck,openGame,gameBusy,deckChoices,loadP
   const observer=new ResizeObserver(update);
   for(const element of [root,body,...root.querySelectorAll('.native-header,.module-tabs,.virtual-keyboard,.native-answer-footer,.native-hint,.sentence-toolbar,.native-example,.sentence-content')])observer.observe(element);
   update();return()=>{cancelAnimationFrame(frame);observer.disconnect();};
- },[state.module,state.mode,desktopKeyboard,!!word?.example,complete]);
+ },[state.module,state.mode,desktopKeyboard,fitLandscapePhoto,!!word?.example,complete]);
  const held=useRef(new Set<number>()),swipe=useRef<{x:number;y:number}|null>(null),suppressPhoto=useRef(0);
- return <><main onFocusCapture={e=>{const field=e.target;if(field instanceof HTMLInputElement&&field.matches('.guided-input input'))dictationFocus.current=field;revealFocusedAnswer();}} ref={layoutRoot} style={photoPalette.style} className="native-practice" data-example={!!word?.example} data-module={state.module} data-mode={state.mode} aria-label="学习">
+ return <><main onFocusCapture={e=>{const field=e.target;if(field instanceof HTMLInputElement&&field.matches('.guided-input input'))dictationFocus.current=field;if(!focusingAnswer.current)revealFocusedAnswer();}} ref={layoutRoot} style={photoPalette.style} className="native-practice" data-example={!!word?.example} data-module={state.module} data-mode={state.mode} data-fit-landscape-photo={fitLandscapePhoto||undefined} aria-label="学习">
   {imeWarning&&<div className="english-input-warning" role="status">请切换到英语输入法</div>}
   <header className="native-header">{state.module!=='spelling'&&<button className="native-back" aria-label="返回单词学习" onClick={()=>selectModule('spelling')}><Icon name="back"/></button>}<PracticeProgress deckTitle={deck.title} position={state.index} count={deck.words.length} cardPosition={word?word.imageIndex+1:deck.images.length} cardCount={deck.images.length} openLevel={()=>openPanel('level')} openDeck={()=>openPanel('settings')}/><button className="practice-library" aria-label="下载第三方卡组" onClick={()=>openPanel('download')}><strong>下载</strong><small>第三方卡组</small></button></header>
   <div className="module-tabs" role="tablist" aria-label="学习模块">{modules.map(([id,title])=><button role="tab" aria-selected={state.module===id} key={id} onClick={()=>selectModule(id)}>{state.module===id&&<Icon name={id==='spelling'?'keycap':id==='listening'?'headphones':'microphone'}/>}<span>{title}</span></button>)}</div>
   {complete?<section className="native-completion"><h1>{state.module==='speaking'?'本轮口语练习完成':'本轮训练完成'}</h1>{state.module==='speaking'?<p>已到达卡组末尾。</p>:<p>拼对 {correct} 个词，复习 {reviewed} 个词。</p>}<button className="native-primary" onClick={()=>dispatch({type:'restart'})}>再来一轮</button><button className="native-button" onClick={exit}>换个卡组</button>{state.module==='spelling'?<label className="settings-row native-completion-quick"><span>快拼{xp.level<6&&!state.quick?' · LV6 解锁':''}<small>开启快拼后，只拼写曾经错误的字符</small></span><input aria-label="快拼" type="checkbox" role="switch" disabled={xp.level<6&&!state.quick} checked={state.quick} onChange={e=>dispatch({type:'preference',name:'quick',value:e.target.checked})}/></label>:<button className="text-button" onClick={download}>下载卡组，在 App 中打开</button>}</section>:<>
    <div className="native-body" onPointerDown={e=>{if(e.pointerType==='mouse'||(e.target as HTMLElement).closest('input,textarea,select,.chunk,.reading-content,.native-example'))return;swipe.current={x:e.clientX,y:e.clientY};}} onPointerUp={e=>{const start=swipe.current;swipe.current=null;if(!start||panel||held.current.size>1)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.4){const i=modules.findIndex(([id])=>id===state.module),target=modules[i+(dx<0?1:-1)];if(target){suppressPhoto.current=Date.now()+400;selectModule(target[0]);}}}} onPointerCancel={()=>{swipe.current=null;}}>
     <article className="native-card"><div className="photo-browse" ref={photoBrowse}>
-     <StablePhotoFocus cache={photos} onImageReady={photoPalette.read} src={deck.images[word.imageIndex]} fit={desktopKeyboard||state.module==='listening'?'contain':'focus'} focus={photoFocus} alt={photoFocus?'训练照片，彩色框标示当前物体':'完整场景照片'} active={active} retry={photoRetry} onLoadState={reportPhotoLoad} onImageInsets={reportPhotoInsets}/>
+     <StablePhotoFocus cache={photos} onImageReady={photoPalette.read} src={deck.images[word.imageIndex]} fit={fitLandscapePhoto||desktopKeyboard||state.module==='listening'?'contain':'focus'} focus={photoFocus} alt={photoFocus?'训练照片，彩色框标示当前物体':'完整场景照片'} active={active} retry={photoRetry} onLoadState={reportPhotoLoad} onImageInsets={reportPhotoInsets}/>
      {audio.blocked&&autoAudioScope&&<button className="audio-unlock" aria-label="开启声音，播放当前内容" title="点击开启声音" onClick={e=>{e.preventDefault();e.stopPropagation();retryCurrent();}} onPointerDown={e=>e.stopPropagation()}><MutedSpeakerIcon/></button>}
      <button className="photo-open" aria-label={photoState==='error'?'重新加载图片':'选择照片'} title={photoState==='error'?'重新加载图片':'选择照片，打开图库'} aria-haspopup={photoState==='error'?undefined:'dialog'} onClick={()=>{if(photoState==='error'){setPhotoRetry(n=>n+1);return;}if(Date.now()<suppressPhoto.current){suppressPhoto.current=0;return;}openPanel('gallery');}} onPointerDown={e=>{held.current.add(e.pointerId);if(held.current.size>1)openPanel('gallery');}} onPointerUp={e=>held.current.delete(e.pointerId)} onPointerCancel={()=>held.current.clear()}>{photoState!=='error'&&<span className="photo-open-icon" aria-hidden="true"><BookshelfIcon/></span>}</button></div>
      {state.module==='spelling'?<div className="native-hint"><button aria-label={state.hiddenChinese?'显示中文提示':'隐藏中文提示'} aria-pressed={state.hiddenChinese} onClick={()=>dispatch({type:'preference',name:'hiddenChinese',value:!state.hiddenChinese})}><h1 className="native-hint-word" data-hidden={state.hiddenChinese}><span className="native-hint-word-text" aria-hidden={state.hiddenChinese||undefined}>{word.chinese}</span></h1><small>{word.phonetic}</small></button>{ambienceControl}</div>:state.module==='listening'?<div className="sentence-toolbar"><select aria-label="句子练习模式" value={state.mode} onChange={e=>setMode(e.target.value)}>{modes.map(([id,title])=><option key={id} value={id}>{title}</option>)}</select>{movieTitle&&<ListeningMovieTitle key={photoSource} title={movieTitle}/>}

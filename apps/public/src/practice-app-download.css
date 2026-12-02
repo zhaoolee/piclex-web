@@ -1,33 +1,105 @@
-.practice-app-download {
-  display: none;
+/* The floating panel lives inside the visible viewport, including safe areas. */
+.practice-app-download-area {
+  --download-left: max(clamp(8px, 1vw, 20px), env(safe-area-inset-left, 0px));
+  --download-right: max(8px, env(safe-area-inset-right, 0px));
+  --download-top: max(8px, env(safe-area-inset-top, 0px));
+  --download-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  position: fixed;
+  z-index: 101;
+  top: calc(var(--page-vtop, 0px) + var(--download-top));
+  left: calc(var(--page-vleft, 0px) + var(--download-left));
+  width: calc(min(var(--page-vwidth, 100vw), 100vw) - var(--download-left) - var(--download-right));
+  height: calc(min(var(--page-vh, 100dvh), 100dvh) - var(--download-top) - var(--download-bottom));
+  pointer-events: none;
 }
 
-/* Leave room beside both the 560px practice column and the floating tabs. */
-@media (min-width: 840px) and (min-height: 480px) {
-  .practice-app-download {
-    position: fixed;
-    z-index: 4;
-    inset: auto auto calc(12px + env(safe-area-inset-bottom, 0px)) max(clamp(8px, 1vw, 20px), env(safe-area-inset-left, 0px));
-    display: block;
-    width: 124px;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    background: var(--surface);
-    color: var(--ink);
-    box-shadow: 0 3px 12px #00000012;
-  }
+.practice-app-download {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  width: 124px;
+  max-width: 100%;
+  max-height: 100%;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 3px 12px #00000012;
+  pointer-events: auto;
+}
+
+/* The compact panel opens at the top of the safe-area container, above the practice header. */
+.practice-app-download-area[data-compact="true"] .practice-app-download {
+  bottom: auto;
+  top: 0;
+}
+
+.practice-app-download-area[data-compact="true"] .practice-app-download[data-icon-only="true"] {
+  width: 44px;
+  top: clamp(0px, 100% - 46px, 96px);
+}
+
+.practice-app-download[data-icon-only="true"] > button {
+  justify-content: center;
+  padding: 0;
+}
+
+.practice-app-download-phone {
+  position: relative;
+  width: 13px;
+  height: 20px;
+  border: 1.5px solid currentColor;
+  border-radius: 3px;
+}
+
+.practice-app-download-phone::after {
+  content: '';
+  position: absolute;
+  inset: auto 3px 2px;
+  border-bottom: 1.5px solid currentColor;
+}
+
+.practice-app-download-content {
+  overflow-y: auto;
 }
 
 .practice-app-download > button {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex: none;
   width: 100%;
   min-height: 44px;
   padding: 0 12px;
   font-size: 13px;
   font-weight: 650;
   border-radius: inherit;
+}
+
+.practice-app-download > button[aria-expanded="true"] {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.practice-app-download > button[aria-expanded="true"]::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: calc(50% - 10px);
+  width: 20px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--muted);
+  opacity: .45;
+}
+
+.practice-app-download > button[aria-expanded="true"]:active {
+  cursor: grabbing;
 }
 
 .practice-app-download-chevron {
