@@ -16,7 +16,20 @@ const save=()=>fs.writeFile(path.join(output,'report.json'),JSON.stringify(repor
 const sha=b=>createHash('sha256').update(b).digest('hex');
 async function cpu(){const values=(await fs.readFile('/proc/stat','utf8')).split('\n')[0].trim().split(/\s+/).slice(1,9).map(Number);return {total:values.reduce((a,b)=>a+b,0),idle:values[3]+values[4]};}
 const busy=(a,b)=>100*(1-(b.idle-a.idle)/(b.total-a.total));
-async function waitForIdle(){const observations=[];let previous=await cpu(),quiet=0;for(let i=0;i<600;i++){await new Promise(r=>setTimeout(r,1000));const next=await cpu(),percent=busy(previous,next);previous=next;observations.push({at:new Date().toISOString(),cpuBusyPercent:percent,load:os.loadavg()[0]});quiet=percent<35&&os.loadavg()[0]<os.cpus().length*.8?quiet+1:0;if(quiet>=5)return observations;if(i%10===0)console.log(`Waiting for an idle measurement environment: CPU ${percent.toFixed(1)}%`);}report.environment.idleObservations=observations;throw Error('Environment remained busy; no performance certificate created');}
+async function waitForIdle(observations){
+ let previous=await cpu(),quiet=0;
+ const loadLimit=os.cpus().length*.8;
+ for(let i=0;i<600;i++){
+  await new Promise(resolve=>setTimeout(resolve,1000));
+  const next=await cpu(),percent=busy(previous,next),load=os.loadavg()[0];
+  previous=next;
+  observations.push({at:new Date().toISOString(),cpuBusyPercent:percent,load});
+  quiet=percent<35&&load<loadLimit?quiet+1:0;
+  if(quiet>=5)return;
+  if(i%10===0)console.log(`Waiting for an idle measurement environment: CPU ${percent.toFixed(1)}%, load ${load.toFixed(2)}`);
+ }
+ throw Error('Environment remained busy; no performance certificate created');
+}
 
 try{
  report.shard=args.shard||null;
@@ -32,11 +45,14 @@ try{
  const sentences=words.map(w=>`The ${w} is beside the table.`),deck=Buffer.from(await createPhotoDeck({image:new Uint8Array(await fs.readFile('tests/fixtures/covers/portrait.jpg')),id:'88888888-8888-4888-8888-888888888888',date:1700000000000,title:'Performance fixture',labels:words.map((english,i)=>({english,chinese:'隔离测试',relation:'visible',bbox:[100,100,800,800],anchor:[400,400],example:sentences[i],exampleChinese:'隔离性能测试句子'}))}));
  const content=emptyProgress(),xp=[];for(let i=0;i<limits.historyRows;i++){const id=(i.toString(16).padStart(8,'0')+'-aaaa-4aaa-8aaa-aaaaaaaaaaaa').toUpperCase(),wordKey='synthetic-word-'+i,at=1700000000000+i*1000;content.events.push(spellingEvent(id,wordKey,'correct',at));content.progress.push({wordKey,attempts:1,correctAnswers:1,streak:1,lastPracticedAt:at,nextReviewAt:at+86400000,misspelledIndices:[]});xp.push({id:'native:'+id,portableID:id,kind:'spelling',credit:1,at,nativeRecord:true});}
  report.fixture={historyRows:limits.historyRows,historySHA256:sha(JSON.stringify({content,xp})),words,sentences};
- report.environment.idleObservations=await waitForIdle();report.environment.cpus=os.cpus().length;
+ report.environment.idleObservations=[];
+ await waitForIdle(report.environment.idleObservations);
+ report.environment.cpus=os.cpus().length;
  browser=await chromium.launch({headless:true,channel:args.channel,args:['--mute-audio']});report.environment.browser=browser.version();
  for(const viewport of ['desktop','touch'])for(const scenario of args['diagnostic-scenario']?[args['diagnostic-scenario']]:scenarios)for(let round=1;round<=limits.rounds;round++){
   if(args.shard&&args.shard!==`${viewport}/${scenario}`)continue;
   const id=`${viewport}-${scenario}-${round}`,sample={viewport,scenario,round,actions:{letters:0,completed:0,modules:{spelling:0,listening:0,speaking:0},syncUploads:0,syncedRows:0}},context=await browser.newContext({viewport:viewport==='desktop'?{width:1440,height:1000}:{width:390,height:844},hasTouch:viewport==='touch',isMobile:viewport==='touch',reducedMotion:'no-preference'});let cdp,traceStarted=false,cpuStart;
+  const idleBeforeTrace=[];
   try{
    const page=await context.newPage(),files=new Map(),folders=new Set(['/dav/','/dav/PicLex/','/dav/PicLex/progress/','/dav/PicLex/positions/']);
    await context.route('https://performance-webdav.invalid/**',async route=>{const req=route.request(),p=new URL(req.url()).pathname,method=req.method(),headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'};let status=200,body='';if(method==='OPTIONS')status=204;else if(method==='MKCOL'){folders.add(p.endsWith('/')?p:p+'/');status=201;}else if(method==='PROPFIND'){const folder=p.endsWith('/')?p:p+'/';if(!folders.has(folder))status=404;else {status=207;body='<d:multistatus xmlns:d="DAV:">'+[folder,...[...files.keys()].filter(n=>n.startsWith(folder)&&!n.slice(folder.length).includes('/'))].map(n=>`<d:response><d:href>${n}</d:href><d:propstat><d:prop><d:resourcetype>${n.endsWith('/')?'<d:collection/>':''}</d:resourcetype></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>`).join('')+'</d:multistatus>';}}else if(method==='MOVE'){const target=new URL(req.headers().destination).pathname;if(!files.has(p))status=404;else{files.set(target,files.get(p));files.delete(p);status=201;}}else if(method==='DELETE'){files.delete(p);status=204;}else if(method==='PUT'){files.set(p,req.postDataBuffer());status=201;}else if(method==='GET'){body=files.get(p)||'';if(!files.has(p))status=404;}else status=405;await route.fulfill({status,headers,body});});
@@ -57,7 +73,10 @@ try{
     await page.evaluate(async({content,xp})=>{const open=name=>new Promise((resolve,reject)=>{const r=indexedDB.open(name);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});const db=await open('piclex-web-v1');await new Promise((resolve,reject)=>{const t=db.transaction('backupMeta','readwrite');t.objectStore('backupMeta').put(content,'progress');t.oncomplete=resolve;t.onerror=()=>reject(t.error);});db.close();const x=await open('piclex-web-experience-v1');await new Promise((resolve,reject)=>{const t=x.transaction(['events','meta'],'readwrite');for(const row of xp)t.objectStore('events').put(row);const milestones=[];for(let n=1;n*(n+1)<=xp.length;n++)milestones.push({level:n,at:1700000000000+(n*(n+1)-1)*1000});t.objectStore('meta').put({total:xp.length,statistics:{spelling:xp.length},milestones},'account');t.oncomplete=resolve;t.onerror=()=>reject(t.error);});x.close();},{content,xp});await page.goto(learningURL);await expect(page.getByRole('textbox',{name:'输入英文',exact:true})).toBeVisible();
    }
    if(scenario==='dictation'){await page.getByRole('tab',{name:'练听力',exact:true}).click();await page.getByLabel('句子练习模式').selectOption('free');await expect(page.locator('.guided-input input').first()).toBeVisible();}
-   await page.waitForTimeout(1500);cpuStart=await cpu();cdp=await context.newCDPSession(page);if(viewport==='touch')await cdp.send('Emulation.setEmitTouchEventsForMouse',{enabled:true,configuration:'mobile'});await cdp.send('Tracing.start',{categories:'toplevel,devtools.timeline,blink.user_timing,disabled-by-default-devtools.timeline,disabled-by-default-devtools.timeline.frame',transferMode:'ReturnAsStream'});traceStarted=true;
+   await page.waitForTimeout(1500);
+   // Startup and earlier samples can change host load after the initial check.
+   await waitForIdle(idleBeforeTrace);
+   cpuStart=await cpu();cdp=await context.newCDPSession(page);if(viewport==='touch')await cdp.send('Emulation.setEmitTouchEventsForMouse',{enabled:true,configuration:'mobile'});await cdp.send('Tracing.start',{categories:'toplevel,devtools.timeline,blink.user_timing,disabled-by-default-devtools.timeline,disabled-by-default-devtools.timeline.frame',transferMode:'ReturnAsStream'});traceStarted=true;
    await page.evaluate(()=>{const p=window.__perf;p.start=performance.now();p.visibility.push(document.visibilityState);p.active=true;performance.mark('piclex-performance-start');});
    // Chrome's touch emulator preserves trusted touch and compatibility click.
    // Mouse protocol ACKs do not arrive when the browser consumes them as touch.
@@ -100,7 +119,7 @@ try{
   }catch(e){sample.error=e.stack||String(e);}
   finally{
    if(traceStarted){const complete=new Promise(resolve=>cdp.once('Tracing.tracingComplete',resolve));await cdp.send('Tracing.end');const {stream}=await complete;let data='';for(;;){const part=await cdp.send('IO.read',{handle:stream});data+=part.base64Encoded?Buffer.from(part.data,'base64').toString():part.data;if(part.eof)break;}await cdp.send('IO.close',{handle:stream});await fs.writeFile(path.join(output,id+'.trace.json.gz'),gzipSync(data));const events=JSON.parse(data).traceEvents,start=events.find(e=>e.name==='piclex-performance-start'),end=events.find(e=>e.name==='piclex-performance-end');if(start&&end){const same=events.filter(e=>e.pid===start.pid&&e.tid===start.tid&&e.ts>=start.ts&&e.ts<=end.ts);const taskKind=same.some(e=>e.name==='RunTask')?'RunTask':'ThreadControllerImpl::RunTask';const tasks=same.filter(e=>e.ph==='X'&&e.name===taskKind);sample.trace={tasks:tasks.map(e=>e.dur/1000),taskCount:tasks.length,paints:same.filter(e=>e.name==='Paint').length};}else sample.trace={tasks:[],taskCount:0,paints:0};}
-   sample.environment=cpuStart?{cpuBusyPercent:busy(cpuStart,await cpu()),load:os.loadavg()[0]}:null;sample.failures=sample.error?[sample.error]:assessSample(sample);report.samples.push(sample);await fs.writeFile(path.join(output,id+'.json'),JSON.stringify(sample,null,2));await save();await context.close();console.log(id+': '+(sample.failures.length?'FAIL '+sample.failures.map(s=>s.split('\n')[0]).join('; '):'PASS')+` [max task ${Math.max(0,...(sample.trace?.tasks||[])).toFixed(1)}ms, frame ${Math.max(0,...(sample.raw?.frames||[])).toFixed(1)}ms]`);
+   sample.environment={idleBeforeTrace,...(cpuStart?{cpuBusyPercent:busy(cpuStart,await cpu()),load:os.loadavg()[0]}:{})};sample.failures=sample.error?[sample.error]:assessSample(sample);report.samples.push(sample);await fs.writeFile(path.join(output,id+'.json'),JSON.stringify(sample,null,2));await save();await context.close();console.log(id+': '+(sample.failures.length?'FAIL '+sample.failures.map(s=>s.split('\n')[0]).join('; '):'PASS')+` [max task ${Math.max(0,...(sample.trace?.tasks||[])).toFixed(1)}ms, frame ${Math.max(0,...(sample.raw?.frames||[])).toFixed(1)}ms]`);
   }
  }
  if(sha(await read(base))!==sha(html))throw Error('Release HTML changed during measurement');if(!args.manifest){const finalManifest=JSON.parse((await read(base+'release.json')).toString());if(finalManifest.releaseID!==manifest.releaseID)throw Error('Release changed during measurement; report cannot certify either version');}report.failures=args.shard?shardFailures(report,args.shard):assessSuite(report);report.status=report.failures.length?'failed':args.shard?'shard-passed':'passed';report.finishedAt=new Date().toISOString();await save();if(report.failures.length)process.exitCode=1;
