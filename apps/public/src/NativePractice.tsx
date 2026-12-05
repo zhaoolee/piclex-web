@@ -31,7 +31,7 @@ import {AnswerSlots} from '../../../packages/learning-ui/src/AnswerSlots';
 import SpellingGlow from '../../../packages/learning-ui/src/SpellingGlow';
 import {maskExample,mismatch,completionProgress,exampleTokens,exampleWords,tokenForWord} from '../../../packages/learning-ui/src/spelling.mjs';
 import {newStudy,restoreStudy,restoreStudyFromStorage,reduceStudy,studyKey,wordDraft,expectedInput} from '../../../packages/practice/src/study.mjs';
-import {promptsFor,sentenceIndexForMode,newSentence,rates,writtenWords,isGuidedWordEditable,checkSentence,tokens} from '../../../packages/practice/src/sentence.mjs';
+import {promptsFor,sentenceIndexForMode,nextSentenceIndex,newSentence,rates,writtenWords,isGuidedWordEditable,checkSentence,tokens} from '../../../packages/practice/src/sentence.mjs';
 import {accumulateReading} from '../../../packages/practice/src/reading.mjs';
 import {readPreference,writePreference} from './storage';
 import {useSpeech} from './useSpeech';
@@ -238,7 +238,6 @@ export default function NativePractice({deck,openGame,gameBusy,deckChoices,loadP
  const ambienceControl=useSentenceAmbience({active:active&&!complete&&state.module!=='speaking',speaking:audio.playing});
  const playlist=useMemo(()=>listeningPlaylist(prompts,deck.words,onePhoto,prompt?.key),[prompts,deck.words,onePhoto,prompt?.key]);
  const nextListeningIndex=playback?listeningNeighbor(playlist,state.sentenceIndex,1):state.sentenceIndex;
- const nextRecording=playback&&nextListeningIndex!==state.sentenceIndex?recordingFor(deck.words,prompts[nextListeningIndex]):undefined;
  const photos=useMemo(()=>new PhotoCache(),[deck]);
  const upcoming=useMemo(()=>upcomingPhotos(deck,state,prompts,playlist),[deck,state.index,state.module,state.mode,state.sentenceIndex,state.sentenceFinished,state.quick,state.history,prompts,playlist]);
  const photoWindow=JSON.stringify(upcoming);
@@ -463,10 +462,18 @@ export default function NativePractice({deck,openGame,gameBusy,deckChoices,loadP
   },promptAudio?0:seek,promptAudio,promptAudio?seek:0);
   return audio.stopPlayback;
  },[listenRun,active,playback,prompt?.key,pass,repeat,state.rate,seek,seekRevision,onePhoto,nextListeningIndex]);
- // Start the current segment first so it can claim the previous preload.
+ // Use the listening cursor so same-photo recordings are warmed as well.
  useEffect(()=>{
-  audio.preloadClip(active&&listenRun&&repeat!=='single'&&!state.sentenceFinished?nextRecording:undefined);
- },[audio.preloadClip,active,listenRun,repeat,nextRecording,state.sentenceFinished]);
+  if(!active||state.module!=='listening'||state.sentenceFinished){
+   audio.preloadClips([]);
+   return;
+  }
+  const current=state.sentenceIndex;
+  const next=playback?nextListeningIndex:nextSentenceIndex(prompts,current,state.mode);
+  const following=playback?listeningNeighbor(playlist,next,1):nextSentenceIndex(prompts,next,state.mode);
+  audio.preloadClips([promptAudio,recordingFor(deck.words,prompts[next]),recordingFor(deck.words,prompts[following])]);
+ },[audio.preloadClips,active,state.module,state.mode,state.sentenceIndex,state.sentenceFinished,
+  playback,nextListeningIndex,playlist,deck.words,prompts,promptAudio]);
  useEffect(()=>{
   // Capture Space before EnglishInput can treat it as printable text. Native
   // button/select activation, dialogs and menus keep their own handling.

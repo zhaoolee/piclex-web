@@ -14,7 +14,7 @@ test('learning settings switches public and personal decks directly and restores
  await page.getByRole('button',{name:'当前卡组，学习设置',exact:true}).click();await picker.getByRole('button',{name:song.title,exact:true}).click();await expect(page.getByRole('textbox',{name:'输入英文',exact:true})).toHaveValue(prefix);await page.reload();await expect(page.getByRole('textbox',{name:'输入英文',exact:true})).toHaveValue(prefix);
 });
 test('song clips decode, respect rate, precede word TTS and stop on mode or deck changes',async({page})=>{
- await page.addInitScript(()=>{const w=window as any,OriginalAudio=window.Audio;w.__media=[];w.__played=[];w.__spoken=[];w.Audio=class extends OriginalAudio{constructor(src?:string){super(src);this.muted=true;if(src?.endsWith('.mp3')&&src.includes('/library/')){w.__media.push(this);this.addEventListener('playing',()=>w.__played.push({src:this.currentSrc,rate:this.playbackRate}));}}};Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{speak:(utterance:any)=>{w.__spoken.push(utterance.text);queueMicrotask(()=>utterance.onend?.());},cancel(){},getVoices:()=>[]}});});
+ await page.addInitScript(()=>{const w=window as any,OriginalAudio=window.Audio;w.__media=[];w.__played=[];w.__spoken=[];w.Audio=class extends OriginalAudio{constructor(src?:string){super(src);this.muted=true;if(src?.startsWith('blob:')||src?.endsWith('.mp3')&&src.includes('/library/')){w.__media.push(this);this.addEventListener('playing',()=>w.__played.push({src:this.currentSrc,rate:this.playbackRate}));}}};Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{speak:(utterance:any)=>{w.__spoken.push(utterance.text);queueMicrotask(()=>utterance.onend?.());},cancel(){},getVoices:()=>[]}});});
  await page.goto('/piclex-web/#/deck/'+song.id);await expect(page.getByRole('heading',{name:payload.words[0].chinese,exact:true})).toBeVisible();
  await page.getByLabel('播放速度',{exact:true}).selectOption('0.75');await expect.poll(()=>page.evaluate(()=>(window as any).__played.at(-1)?.rate)).toBe(.75);
  // First-entry autoplay can precede this explicit rate change; inspect its newest play.
@@ -28,7 +28,7 @@ test('song clips decode, respect rate, precede word TTS and stop on mode or deck
 });
 
 test('original listening audio seeks by time and resumes from its paused position',async({page})=>{
- await page.addInitScript(()=>{const w=window as any,Original=window.Audio;w.__listening=[];w.Audio=class extends Original{constructor(src?:string){super(src);this.muted=true;if(src?.endsWith('.mp3'))w.__listening.push(this);}};});
+ await page.addInitScript(()=>{const w=window as any,Original=window.Audio;w.__listening=[];w.Audio=class extends Original{constructor(src?:string){super(src);this.muted=true;if(src?.endsWith('.mp3')||src?.startsWith('blob:'))w.__listening.push(this);}};});
  await page.goto('/piclex-web/#/deck/'+song.id);await page.getByRole('tab',{name:'练听力',exact:true}).click();await page.getByLabel('句子练习模式',{exact:true}).selectOption('listening');await page.getByRole('button',{name:'播放',exact:true}).click();
  await expect.poll(()=>page.evaluate(()=>(window as any).__listening.at(-1)?.currentTime||0)).toBeGreaterThan(.1);
  // Seek and pause in one event turn, before a timeupdate can refresh the displayed progress.
@@ -39,7 +39,7 @@ test('original listening audio seeks by time and resumes from its paused positio
 });
 
 test('advancing original audio clears preparation even when playing notification is lost; buffered stalls retain Pause',async({page})=>{
- await page.addInitScript(()=>{const Original=window.Audio,w=window as any;w.__advancing=[];w.Audio=class extends Original{constructor(src?:string){super(src);this.muted=true;if(!src?.endsWith('.mp3'))return;w.__advancing.push(this);this.addEventListener('playing',e=>e.stopImmediatePropagation(),true);const play=this.play.bind(this);this.play=()=>play().then(()=>new Promise<void>(()=>{}));}};});
+ await page.addInitScript(()=>{const Original=window.Audio,w=window as any;w.__advancing=[];w.Audio=class extends Original{constructor(src?:string){super(src);this.muted=true;if(!src?.endsWith('.mp3')&&!src?.startsWith('blob:'))return;w.__advancing.push(this);this.addEventListener('playing',e=>e.stopImmediatePropagation(),true);const play=this.play.bind(this);this.play=()=>play().then(()=>new Promise<void>(()=>{}));}};});
  await page.goto('/piclex-web/#/deck/'+song.id+'?module=listening&mode=listening&photo=1');await page.getByLabel('循环方式').selectOption('single');await page.getByRole('button',{name:'播放',exact:true}).click();
  await expect(page.getByRole('button',{name:'暂停',exact:true})).toBeVisible();
  await expect.poll(()=>page.evaluate(()=>{const a=(window as any).__advancing.at(-1);return a?.currentTime>0&&a?.readyState>=2&&!a?.paused&&!a?.seeking;})).toBe(true);
@@ -67,19 +67,19 @@ test('Galway Girl preloads the next recording and advances without a new network
    constructor(src?:string){
     super(src);this.muted=true;
     if(!src)return;
-    if(src.endsWith(firstPath)){
-     transition.players.push(this);
-     this.addEventListener('ended',()=>{transition.firstEnd=performance.now();},{once:true});
-    }else if(src.endsWith(nextPath)||src.startsWith('blob:')){
-     transition.players.push(this);
-     this.addEventListener('playing',()=>{transition.nextStart=performance.now();transition.next=this;},{once:true});
-    }
+    if(!src.startsWith('blob:')&&!src.endsWith(firstPath)&&!src.endsWith(nextPath))return;
+    const isFirst=transition.players.length===0;
+    transition.players.push(this);
+    if(isFirst)this.addEventListener('ended',()=>{transition.firstEnd=performance.now();},{once:true});
+    else this.addEventListener('playing',()=>{transition.nextStart=performance.now();transition.next=this;},{once:true});
    }
   };
  },{firstPath:first.audio.path,nextPath:next.audio.path});
+ const warmed=page.waitForResponse(response=>response.url().endsWith('/'+next.audio.path)&&response.request().resourceType()==='fetch');
  await page.goto('/piclex-web/#/deck/'+song.id+'?module=listening&mode=listening&photo=1');
  await page.getByLabel('循环方式').selectOption('once');
- expect(requests).toEqual([]);
+ expect(await (await warmed).finished()).toBeNull();
+ expect(requests).toEqual(['fetch']);
  await page.getByRole('button',{name:'播放',exact:true}).click();
  const read=()=>page.evaluate(()=>{
   const {firstEnd,nextStart,next,speech}=(window as any).__songTransition;
@@ -95,4 +95,34 @@ test('Galway Girl preloads the next recording and advances without a new network
  expect(requests).toEqual(['fetch']);
  await page.getByRole('button',{name:'暂停',exact:true}).click();
  expect(await page.evaluate(()=>(window as any).__songTransition.players.every((a:HTMLAudioElement)=>a.paused&&!a.getAttribute('src')))).toBe(true);
+});
+
+
+test('free dictation downloads current and next recordings before replay and reuses the current clip',async({page})=>{
+ const tv=catalog.find((item:any)=>item.id==='3c2eaf10-f893-4de8-8e77-ee709cb1c800');
+ const tvDeck=JSON.parse(fs.readFileSync('apps/public/public/'+tv.payload,'utf8'));
+ const [first,next]=tvDeck.words;
+ const loadedPaths=[first.audio.path,next.audio.path];
+ const requests:string[]=[];
+ await page.route(url=>loadedPaths.some(audio=>url.pathname.endsWith('/'+audio)),async route=>{
+  requests.push(route.request().resourceType());
+  await route.continue();
+ });
+ await page.addInitScript(()=>{
+  const w=window as any,Original=window.Audio;
+  w.__dictationMedia=[];
+  Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{getVoices:()=>[],speak(){},cancel(){}}});
+  w.Audio=class extends Original{
+   constructor(src?:string){super(src);this.muted=true;if(src?.startsWith('blob:'))w.__dictationMedia.push(this);}
+  };
+ });
+ const downloads=loadedPaths.map(audio=>page.waitForResponse(response=>
+  response.url().endsWith('/'+audio)&&response.request().resourceType()==='fetch'));
+ await page.goto('/piclex-web/#/deck/'+tv.id+'?module=listening&mode=free&photo=1');
+ const fetched=await Promise.all(downloads);
+ expect(await Promise.all(fetched.map(response=>response.finished()))).toEqual([null,null]);
+ const requestsBeforeReplay=requests.length;
+ await page.getByRole('button',{name:/^(播放句子|重新播放)$/}).click();
+ await expect.poll(()=>page.evaluate(()=>(window as any).__dictationMedia.at(-1)?.currentTime||0)).toBeGreaterThan(.1);
+ expect(requests.length).toBe(requestsBeforeReplay);
 });

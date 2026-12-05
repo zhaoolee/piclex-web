@@ -5,14 +5,14 @@ import {createPlaybackProgress} from './playback-progress';
 import {createSpeechProgress} from './speech-progress.mjs';
 type PlayRequest={texts:string[];rate:number;onEnd?:()=>void;offset:number;clip?:AudioClip;startFraction:number;intent?:'automatic'|'replay'};
 type PreparedClip={clip:AudioClip;player:HTMLAudioElement;blobURL:string};
-type PreloadedClip={clip:AudioClip;controller:AbortController;blob?:Blob};
+type PreloadedClip={controller:AbortController;blob?:Blob};
 const networkStartupTimeout=12000;
 const speechStopTimeout=120;
 const clipSource=(path:string)=>new URL(import.meta.env.BASE_URL+path,location.href).href;
 const policyError=(error:unknown)=>error instanceof DOMException?error.name==='NotAllowedError':(error as {name?:string})?.name==='NotAllowedError';
 export function useSpeech(notify:(s:string)=>void){
  const generation=useRef(0),timer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined),media=useRef<HTMLAudioElement|null>(null);
- const prepared=useRef<PreparedClip|null>(null),preloaded=useRef<PreloadedClip|null>(null);
+ const prepared=useRef<PreparedClip|null>(null),preloaded=useRef(new Map<AudioClip,PreloadedClip>());
  const speechPending=useRef<SpeechSynthesisUtterance|null>(null),speechHasStarted=useRef(false);
  const speechStopping=useRef<Promise<void>|null>(null);
  const blockedRequest=useRef<PlayRequest|null>(null),retrying=useRef(false),gestureRetry=useRef(false),confirmed=useRef(false);
@@ -35,24 +35,29 @@ export function useSpeech(notify:(s:string)=>void){
   saved.player.removeAttribute('src');saved.player.load();
   if(saved.blobURL)URL.revokeObjectURL(saved.blobURL);
  },[clearMedia]);
- const clearPreload=useCallback(()=>{
-  preloaded.current?.controller.abort();
-  preloaded.current=null;
+ const preloadClips=useCallback((clips:readonly (AudioClip|undefined)[])=>{
+  const cache=preloaded.current;
+  const wanted=document.hidden?new Set():new Set(clips);
+  for(const [clip,entry] of cache){
+   if(wanted.has(clip))continue;
+   entry.controller.abort();
+   cache.delete(clip);
+  }
+  clips.forEach((clip,index)=>{
+   if(!clip?.path||clip.dataBase64||!wanted.has(clip)||cache.has(clip))return;
+   const entry:PreloadedClip={controller:new AbortController()};
+   cache.set(clip,entry);
+   // Use the downloaded Blob during playback so the browser does not have
+   // to make a separate media range request after a successful preload.
+   void fetch(clipSource(clip.path),{signal:entry.controller.signal,priority:index===0?'auto':'low'}).then(async response=>{
+    if(!response.ok)throw new Error('Recording download failed');
+    const blob=await response.blob();
+    if(cache.get(clip)!==entry)return;
+    if(blob.size===clip.byteCount)entry.blob=blob;
+    else cache.delete(clip);
+   }).catch(()=>{if(cache.get(clip)===entry)cache.delete(clip);});
+  });
  },[]);
- const preloadClip=useCallback((clip?:AudioClip)=>{
-  if(preloaded.current?.clip===clip)return;
-  clearPreload();
-  if(!clip?.path||document.hidden)return;
-  const entry:PreloadedClip={clip,controller:new AbortController()};
-  preloaded.current=entry;
-  // Fetch the small recording explicitly. Media preload is a hint, and
-  // a later media range request need not reuse the fetched HTTP response.
-  void fetch(clipSource(clip.path),{signal:entry.controller.signal,priority:'low'}).then(async response=>{
-   if(!response.ok)return;
-   const blob=await response.blob();
-   if(preloaded.current===entry&&blob.size===clip.byteCount)entry.blob=blob;
-  }).catch(()=>{/* A missed preload still uses the normal media source. */});
- },[clearPreload]);
  const cancelPlayback=useCallback((waitForSpeech=false)=>{
   // Invalidate callbacks before cancel(): a late onstart/onend must not revive
   // a request that was blocked or replaced.
@@ -80,7 +85,7 @@ export function useSpeech(notify:(s:string)=>void){
   // discarding the now-stale request. The next gesture retries current content.
  },[cancelPlayback,progress]);
  const stopPlayback=useCallback(()=>{finish();discardClip();},[finish,discardClip]);
- const stop=useCallback(()=>{stopPlayback();clearPreload();},[stopPlayback,clearPreload]);
+ const stop=stopPlayback;
  const start=useCallback((next:PlayRequest)=>{
   const waitForSpeech=next.intent==='replay'&&!next.clip;
   cancelPlayback(waitForSpeech);
@@ -129,10 +134,9 @@ export function useSpeech(notify:(s:string)=>void){
     try{
      // Keep just the latest recording attached so replay can seek in its
      // loaded media instead of rebuilding the source and fetching it again.
-     if(prepared.current?.clip!==next.clip||prepared.current.player.error){
+     const clip=next.clip,cached=preloaded.current.get(clip);
+     if(prepared.current?.clip!==clip||prepared.current.player.error||(cached?.blob&&!prepared.current.blobURL)){
       discardClip();
-      const cached=preloaded.current?.clip===next.clip?preloaded.current:null;
-      if(cached)clearPreload();
       let blobURL='';
       if(cached?.blob)blobURL=URL.createObjectURL(cached.blob);
       else if(next.clip.dataBase64){const bytes=Uint8Array.from(atob(next.clip.dataBase64),c=>c.charCodeAt(0));blobURL=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}));}
@@ -142,7 +146,13 @@ export function useSpeech(notify:(s:string)=>void){
       catch(error){if(blobURL)URL.revokeObjectURL(blobURL);throw error;}
      }
      const player=prepared.current.player;media.current=player;player.playbackRate=next.rate;player.preservesPitch=true;
-     const failed=()=>{if(current()&&media.current===player){discardClip();fail('原音频播放失败，请检查网络并再次点击播放。');}};
+     const failed=()=>{
+      if(!current()||media.current!==player)return;
+      const entry=preloaded.current.get(clip);
+      if(entry&&prepared.current?.blobURL){entry.controller.abort();preloaded.current.delete(clip);}
+      discardClip();
+      fail('原音频播放失败，请检查网络并再次点击播放。');
+     };
      let observedTime=0;
      const time=()=>{if(media.current!==player||!current())return;
       // Some media backends omit/reorder playing after a seek. A moving decoded
@@ -195,7 +205,7 @@ export function useSpeech(notify:(s:string)=>void){
   };
   const stopping=waitForSpeech?speechStopping.current:null;
   if(stopping)void stopping.then(()=>nextSegment(0));else nextSegment(0);
- },[cancelPlayback,stop,finish,clearMedia,discardClip,clearPreload,notify,progress]);
+ },[cancelPlayback,stop,finish,clearMedia,discardClip,notify,progress]);
  const play=useCallback((texts:string[],rate=1,onEnd?:()=>void,offset=0,clip?:AudioClip,startFraction=0,intent?:PlayRequest['intent'])=>{
   start({texts:[...texts],rate,onEnd,offset,clip,startFraction,intent});
  },[start]);
@@ -207,6 +217,11 @@ export function useSpeech(notify:(s:string)=>void){
  },[start]);
  const clearError=useCallback(()=>setError(''),[]);
  const acknowledgeGesture=useCallback(()=>{/* A gesture alone is not evidence of playback permission. */},[]);
- useEffect(()=>{const hide=()=>{if(document.hidden)stop();};document.addEventListener('visibilitychange',hide);window.addEventListener('pagehide',stop);return ()=>{stop();document.removeEventListener('visibilitychange',hide);window.removeEventListener('pagehide',stop);};},[stop]);
- return {blocked,error,clearError,playing,preparing:preparation!==null,replayPending:preparation==='replay',position,progress,readProgress,play,retryBlocked,acknowledgeGesture,stopPlayback,stop,preloadClip};
+ useEffect(()=>{
+  const reset=()=>{stop();preloadClips([]);};
+  const hide=()=>{if(document.hidden)reset();};
+  document.addEventListener('visibilitychange',hide);window.addEventListener('pagehide',reset);
+  return ()=>{reset();document.removeEventListener('visibilitychange',hide);window.removeEventListener('pagehide',reset);};
+ },[stop,preloadClips]);
+ return {blocked,error,clearError,playing,preparing:preparation!==null,replayPending:preparation==='replay',position,progress,readProgress,play,retryBlocked,acknowledgeGesture,stopPlayback,stop,preloadClips};
 }

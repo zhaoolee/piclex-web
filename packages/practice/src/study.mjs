@@ -1,6 +1,6 @@
 import {restoreCaptureStudy} from './capture-group.mjs';
 import {resolve,mismatch,convertPrompt,fixed} from '../../learning-ui/src/spelling.mjs';
-import {promptsFor,promptIndex,sentenceIndexForMode,newSentence,reduceSentence,checkSentence,writtenWords,isGuidedWordEditable} from './sentence.mjs';
+import {promptsFor,promptIndex,sentenceIndexForMode,nextSentenceIndex,newSentence,reduceSentence,checkSentence,writtenWords,isGuidedWordEditable} from './sentence.mjs';
 export function newStudy(deck){return {version:2,fingerprint:deck.fingerprint,index:0,round:0,presentation:0,module:'spelling',mode:'chunks',rate:1,quick:false,hiddenChinese:false,words:{},history:{},sentences:{},sentenceIndex:0,sentenceFinished:false,pending:null};}
 export const studyKey=s=>`${s.fingerprint}:${s.round}:${s.presentation}:${s.index}:${s.module}:${s.mode}:${s.sentenceIndex}`;
 export function wordDraft(deck,s){return s.words[deck.words[s.index]?.id]||{input:'',hadMistake:false,result:null,quickIndices:null};}
@@ -170,8 +170,7 @@ export function reduceStudy(deck,s,action,preparedPrompts){
   const draft=s.sentences[p.key];
   const allWordsShown=s.mode==='free'&&!writtenWords(p.sentence).some(isGuidedWordEditable);
   if(s.mode!=='listening'&&!draft?.outcomes[s.mode]&&!allWordsShown)return s;
-  let index=s.sentenceIndex+1;
-  if(s.mode==='free')while(prompts[index]?.repeatedOnPhoto||indexForMode(index)!==index)index++;
+  const index=nextSentenceIndex(prompts,s.sentenceIndex,s.mode);
   if(index<prompts.length){
    const target=prompts[index];
    // Forward navigation starts a fresh free-dictation attempt on the destination.

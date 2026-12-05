@@ -112,6 +112,11 @@ export function promptsFor(deck){
 export function sentenceIndexForMode(prompts,index,mode){
   return mode==='free'?(prompts[index]?.freeDictationReplacement??index):index;
 }
+export function nextSentenceIndex(prompts,index,mode){
+ let next=index+1;
+ if(mode==='free')while(prompts[next]?.repeatedOnPhoto||sentenceIndexForMode(prompts,next,mode)!==next)next++;
+ return next;
+}
 export function promptIndex(prompts,deck,wordIndex){
   const word=deck.words[wordIndex];if(!word)return -1;
   const direct=prompts.findIndex(p=>p.wordIndex===wordIndex);if(direct>=0)return direct;
