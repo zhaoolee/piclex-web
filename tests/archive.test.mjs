@@ -5,6 +5,17 @@ import { unzipSync, zipSync, strFromU8, strToU8 } from 'fflate';
 import { parseArchive, sha256 } from '../packages/deck-format/src/archive.mjs';
 const root=new URL('../tests/fixtures/demo/',import.meta.url);
 const cafe=()=>readFile(new URL('decks/cafe.piclexdeck',root));
+const photoID=i=>`00000000-0000-4000-8000-${String(i).padStart(12,'0')}`;
+async function syntheticDeck(count, english = 'code'){
+ const files={},photos=[];const image=new Uint8Array([255,216,255,0]);
+ for(let i=0;i<count;i++){
+   const id=photoID(i),imagePath=`p/${i}.jpg`,jsonPath=`p/${i}.json`;
+   const meta=strToU8(JSON.stringify({formatVersion:1,id,imagePath,imageByteCount:image.length,imageSHA256:await sha256(image),labels:[{english,chinese:'示例'}]}));
+   files[imagePath]=image;files[jsonPath]=meta;photos.push({id,jsonPath,jsonSHA256:await sha256(meta)});
+ }
+ files['manifest.json']=strToU8(JSON.stringify({formatIdentifier:'com.zhaoolee.piclex.photo-archive',formatVersion:1,photoCount:count,trashCount:0,deckName:'Synthetic',photos}));
+ return zipSync(files);
+}
 test('all shipped examples satisfy archive checks and source protocol hashes',async()=>{
  const source=JSON.parse(await readFile(new URL('source.json',root),'utf8'));
  for(const id of ['cafe','travel','home']){
@@ -13,6 +24,20 @@ test('all shipped examples satisfy archive checks and source protocol hashes',as
    assert.equal(d.words[0].focus.visible,true);assert.equal(d.words[0].focus.box.length,4);
    const item=source.decks.find(x=>x.packageURL.endsWith(`/${id}.piclexdeck`));assert.equal(item.packageSHA256,d.fingerprint);assert.equal(item.packageBytes,bytes.length);
  }
+});
+test('synthetic decks at the shared 1000-photo limit are accepted and larger ones are rejected',async()=>{
+ const accepted=await parseArchive(await syntheticDeck(1000));
+ assert.equal(accepted.photos.length,1000);assert.equal(accepted.words.length,1000);
+ // Isolate the photo-count ceiling from the 2-per-photo archive member budget.
+ const oversized=strToU8(JSON.stringify({formatIdentifier:'com.zhaoolee.piclex.photo-archive',formatVersion:1,photoCount:1001,trashCount:0,photos:Array.from({length:1001},(_,i)=>({id:photoID(i),jsonPath:`p/${i}.json`,jsonSHA256:'a'.repeat(64)}))}));
+ await assert.rejects(parseArchive(zipSync({'manifest.json':oversized})),/摄影学英语/);
+ await assert.rejects(parseArchive(await syntheticDeck(1001)),/解压/);
+});
+test('archive import preserves accented Latin names and still rejects unrelated scripts', async () => {
+ const example = "Schrödinger's cat";
+ const accepted = await parseArchive(await syntheticDeck(1, example));
+ assert.equal(accepted.words[0].english, example);
+ await assert.rejects(parseArchive(await syntheticDeck(1, 'name 名')), /不支持的词条/);
 });
 test('tampered photo and metadata fail before an import can be committed',async()=>{
  const files=unzipSync(await cafe()), manifest=JSON.parse(strFromU8(files['manifest.json']));

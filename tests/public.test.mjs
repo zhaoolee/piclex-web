@@ -27,6 +27,14 @@ test('catalog cannot replace local asset paths with external or traversal URLs',
  for(const path of ['https://other.example/a','library/../secret','library/.env','//other.example/a']) assert.throws(()=>parsePublicCatalog([{...entry,payload:path}]));
  assert.throws(()=>parsePublicCatalog([entry,entry]));
 });
+test('snapshot and catalog share the 1000-photo ceiling',()=>{
+ const deck=structuredClone(snapshot.decks[0]);
+ assert.equal(validateSnapshot({decks:[{...deck,photoCount:1000}]}).decks.length,1);
+ assert.throws(()=>validateSnapshot({decks:[{...deck,photoCount:1001}]}));
+ const card={id:deck.deckID,title:'Example',description:'',count:1,photoCount:1000,cover:'library/a/cover.jpg',package:'library/a/deck.piclexdeck',payload:'library/a/deck.json',payloadSHA256:'a'.repeat(64),fingerprint:'b'.repeat(64),preview:{english:'word',chinese:'词'}};
+ assert.equal(parsePublicCatalog([card]).length,1);
+ assert.throws(()=>parsePublicCatalog([{...card,photoCount:1001}]));
+});
 test('a modified public payload is rejected before the practice state is created',async()=>{
  const bytes=new TextEncoder().encode('{}');
  await assert.rejects(parsePublicDeck(bytes,{payloadSHA256:'a'.repeat(64)}));

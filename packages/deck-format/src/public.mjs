@@ -1,5 +1,5 @@
 import {validateAudioInfo} from './audio.mjs';
-import { MAX_PACKAGE_BYTES, sha256 } from './archive.mjs';
+import { MAX_PACKAGE_BYTES, MAX_PHOTO_COUNT, sha256 } from './archive.mjs';
 import { validateCoverInfo, coverRoles } from './covers.mjs';
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -25,7 +25,7 @@ export function validateSnapshot(snapshot) {
   if (!snapshot || !Array.isArray(snapshot.decks) || !snapshot.decks.length || snapshot.decks.length > 1000) fail();
   const ids = new Set();
   for (const entry of snapshot.decks) {
-    if (!uuid.test(entry.deckID) || ids.has(entry.deckID) || entry.access !== 'public' || entry.productID || !sources.has(entry.sourceURL) || !string(entry.title, 1, 80) || !string(entry.author, 1, 120) || !string(entry.description, 0, 2000) || !positive(entry.version, 999999999) || !positive(entry.packageBytes, MAX_PACKAGE_BYTES) || !hash.test(entry.packageSHA256) || !positive(entry.photoCount, 500) || !positive(entry.wordCount, 5000)) fail();
+    if (!uuid.test(entry.deckID) || ids.has(entry.deckID) || entry.access !== 'public' || entry.productID || !sources.has(entry.sourceURL) || !string(entry.title, 1, 80) || !string(entry.author, 1, 120) || !string(entry.description, 0, 2000) || !positive(entry.version, 999999999) || !positive(entry.packageBytes, MAX_PACKAGE_BYTES) || !hash.test(entry.packageSHA256) || !positive(entry.photoCount, MAX_PHOTO_COUNT) || !positive(entry.wordCount, 5000)) fail();
     ids.add(entry.deckID);
     if (entry.learningSHA256 !== undefined && (!hash.test(entry.learningSHA256) || !Array.isArray(entry.progressAliases) || entry.progressAliases.length > 100 || !entry.progressAliases.every(v => hash.test(v)))) fail();
     if (entry.covers !== undefined) {
@@ -46,7 +46,7 @@ export function parsePublicCatalog(value) {
   if (!Array.isArray(value) || !value.length || value.length > 1000) fail();
   const ids = new Set();
   for (const card of value) {
-    if (!card || !uuid.test(card.id) || ids.has(card.id) || !string(card.title, 1, 80) || !string(card.description, 0, 2000) || !positive(card.count, 5000) || !positive(card.photoCount, 500) || !hash.test(card.fingerprint) || !hash.test(card.payloadSHA256) || ![card.cover, card.package, card.payload].every(assetPath) || !card.preview || !string(card.preview.english, 1, 100) || !string(card.preview.chinese, 1, 200)) fail();
+    if (!card || !uuid.test(card.id) || ids.has(card.id) || !string(card.title, 1, 80) || !string(card.description, 0, 2000) || !positive(card.count, 5000) || !positive(card.photoCount, MAX_PHOTO_COUNT) || !hash.test(card.fingerprint) || !hash.test(card.payloadSHA256) || ![card.cover, card.package, card.payload].every(assetPath) || !card.preview || !string(card.preview.english, 1, 100) || !string(card.preview.chinese, 1, 200)) fail();
     if (card.covers !== undefined && (!card.covers || !coverRoles.every(role => assetPath(card.covers[role])))) fail();
     if (card.learningFingerprint !== undefined && (!hash.test(card.learningFingerprint) || !Array.isArray(card.progressAliases) || card.progressAliases.length > 100 || !card.progressAliases.every(v => hash.test(v)))) fail();
     ids.add(card.id);

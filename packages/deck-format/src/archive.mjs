@@ -4,6 +4,9 @@ import { parseEmbeddedCovers } from './covers.mjs';
 import {parseEmbeddedAudio} from './audio.mjs';
 
 export const MAX_PACKAGE_BYTES = 128 * 1024 * 1024;
+export const MAX_PHOTO_COUNT = 1000;
+// manifest.json plus one image and one JSON file per photo.
+const MAX_ARCHIVE_MEMBERS = MAX_PHOTO_COUNT * 2 + 1;
 const MAX_EXPANDED_BYTES = 160 * 1024 * 1024;
 const MAX_JSON_BYTES = 2 * 1024 * 1024;
 const jsonLimit = path => path === 'manifest.json' ? 8 * 1024 * 1024 : MAX_JSON_BYTES;
@@ -37,7 +40,7 @@ export async function parseArchive(bytes) {
   try {
     files = unzipSync(bytes, { filter: file => {
       total += file.originalSize; count++;
-      if (!safePath(file.name) || names.has(file.name) || count > 2001 || total > MAX_EXPANDED_BYTES || file.originalSize > MAX_PACKAGE_BYTES || (file.name.endsWith('.json') && file.originalSize > jsonLimit(file.name))) fail('卡组结构或解压大小超出支持范围。');
+      if (!safePath(file.name) || names.has(file.name) || count > MAX_ARCHIVE_MEMBERS || total > MAX_EXPANDED_BYTES || file.originalSize > MAX_PACKAGE_BYTES || (file.name.endsWith('.json') && file.originalSize > jsonLimit(file.name))) fail('卡组结构或解压大小超出支持范围。');
       names.add(file.name); return true;
     } });
   } catch { fail('卡组损坏或解压大小超出限制，请重新导出。'); }
@@ -50,7 +53,7 @@ export async function parseArchive(bytes) {
     } catch { return fail('卡组清单不是有效的 JSON 对象。'); }
   };
   const manifest = json('manifest.json');
-  if (manifest.formatIdentifier !== 'com.zhaoolee.piclex.photo-archive' || manifest.formatVersion !== 1 || !Array.isArray(manifest.photos) || manifest.photos.length < 1 || manifest.photos.length > 500 || manifest.photoCount !== manifest.photos.length || manifest.trashCount !== 0) fail('请选择 摄影学英语 照片卡组，不支持完整备份或未知版本。');
+  if (manifest.formatIdentifier !== 'com.zhaoolee.piclex.photo-archive' || manifest.formatVersion !== 1 || !Array.isArray(manifest.photos) || manifest.photos.length < 1 || manifest.photos.length > MAX_PHOTO_COUNT || manifest.photoCount !== manifest.photos.length || manifest.trashCount !== 0) fail('请选择 摄影学英语 照片卡组，不支持完整备份或未知版本。');
   const photos = [], words = [], ids = new Set();
   for (const item of manifest.photos) {
     if (!item || typeof item !== 'object' || !uuid.test(item.id) || ids.has(item.id.toLowerCase()) || !safePath(item.jsonPath) || !hash.test(item.jsonSHA256) || !Object.hasOwn(files, item.jsonPath) || await sha256(files[item.jsonPath]) !== item.jsonSHA256) fail('照片清单校验失败，原有卡组未改变。');
@@ -65,7 +68,9 @@ export async function parseArchive(bytes) {
     for (const [index, label] of meta.labels.entries()) {
       if (!label || typeof label !== 'object') fail('卡组词汇格式无效。');
       const english = text(label.english, 100).trim(), chinese = text(label.chinese, 200).trim();
-      if (!english || !chinese || !/[a-z]/i.test(english) || !/^[a-z0-9\s'’.,!?()\-‐‑‒–—−]+$/i.test(english)) fail('卡组包含暂不支持的词条，请使用英文单词或短语。');
+      // Latin names may carry accents. Preserve them for display and use the base letters to validate the word.
+      const baseLetters = english.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      if (!english || !chinese || !/[a-z]/i.test(baseLetters) || !/^[a-z0-9\s'’.,!?()\-‐‑‒–—−]+$/i.test(baseLetters)) fail('卡组包含暂不支持的词条，请使用英文单词或短语。');
       const box = label.boundingBox;
       const visible = label.positionUnavailable !== true && (!label.learning || label.learning.relation === 'visible');
       const normalized = box && [box.left, box.top, box.right, box.bottom].every(Number.isFinite) && box.left >= 0 && box.top >= 0 && box.right > box.left && box.bottom > box.top && box.right <= 1000 && box.bottom <= 1000
