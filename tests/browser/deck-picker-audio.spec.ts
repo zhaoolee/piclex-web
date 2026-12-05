@@ -126,3 +126,68 @@ test('free dictation downloads current and next recordings before replay and reu
  await expect.poll(()=>page.evaluate(()=>(window as any).__dictationMedia.at(-1)?.currentTime||0)).toBeGreaterThan(.1);
  expect(requests).toEqual(['fetch','fetch']);
 });
+
+test('free dictation streams past a slow preload and advances its replay bar from the real clip',async({page},info)=>{
+ const tv=catalog.find((item:any)=>item.id==='3c2eaf10-f893-4de8-8e77-ee709cb1c800');
+ const deck=JSON.parse(fs.readFileSync('apps/public/public/'+tv.payload,'utf8'));
+ const word=deck.words.find((item:any)=>item.occurrenceID==='S01E07-02');
+ const requests:string[]=[];
+ const held=Promise.withResolvers<void>();
+ await page.route(url=>url.pathname.endsWith('/'+word.audio.path),async route=>{
+  const preload=route.request().resourceType()==='fetch';
+  requests.push(preload?'preload':'stream');
+  if(preload){await held.promise;await route.abort().catch(()=>{});}
+  else await route.continue();
+ });
+ await page.addInitScript(hash=>{
+  const w=window as any,Original=window.Audio;
+  w.__dictationClip={player:null,players:0,seeks:0,starts:0,denied:false};
+  Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{getVoices:()=>[],speak(){},cancel(){}}});
+  w.Audio=class extends Original{
+   constructor(src?:string){
+    super(src);this.muted=true;
+    if(!src?.includes(hash))return;
+    w.__dictationClip.player=this;
+    w.__dictationClip.players++;
+    this.addEventListener('seeking',()=>w.__dictationClip.seeks++);
+    this.addEventListener('playing',()=>w.__dictationClip.starts++);
+   }
+   play(){
+    const result=super.play();
+    if(w.__dictationClip.player===this)void result.catch(error=>{
+     if(error.name==='NotAllowedError')w.__dictationClip.denied=true;
+    });
+    return result;
+   }
+  };
+ },word.audio.sha256);
+ try{
+  const query=new URLSearchParams({module:'listening',mode:'free',difficulty:'easy',photo:String(word.imageIndex+1),word:word.id,sentence:'1',sentenceWord:word.id});
+  await page.goto('/piclex-web/#/deck/'+tv.id+'?'+query);
+  const button=page.locator('.playback-button');
+  const bar=page.getByRole('progressbar',{name:'播放进度'});
+  const clock=()=>page.evaluate(()=>{
+   const {player,players,seeks,starts,denied}=(window as any).__dictationClip;
+   return {time:player?.currentTime||0,players,seeks,starts,denied,paused:player?.paused};
+  });
+  await expect.poll(()=>requests.slice(0,2),{timeout:2500}).toEqual(['preload','stream']);
+  await expect.poll(async()=>{const {starts,denied}=await clock();return starts>0||denied;}).toBe(true);
+  if((await clock()).denied)await page.locator('.audio-unlock').click();
+  await expect.poll(async()=>(await clock()).time).toBeGreaterThan(.2);
+  expect((await clock()).seeks).toBe(0);
+  await expect.poll(async()=>Number(await bar.getAttribute('aria-valuenow'))).toBeGreaterThan(5);
+  await expect.poll(()=>bar.locator('.playback-fill').evaluate(fill=>new DOMMatrixReadOnly(getComputedStyle(fill).transform).a)).toBeGreaterThan(.05);
+  const bounds=await button.boundingBox();
+  await expect(button.locator('.playback-label')).toHaveText('播放句子');
+  if(info.project.use.hasTouch)await button.tap();else await button.click();
+  await expect.poll(async()=>(await clock()).starts).toBe(2);
+  await expect.poll(async()=>Number(await bar.getAttribute('aria-valuenow'))).toBeGreaterThan(5);
+  expect((await clock()).seeks).toBe(1);
+  expect((await clock()).players).toBe(1);
+  expect(requests.filter(request=>request==='preload')).toEqual(['preload']);
+  expect(await button.boundingBox()).toEqual(bounds);
+  await page.getByRole('tab',{name:'拼单词',exact:true}).click();
+  await expect(bar).toHaveCount(0);
+  expect((await clock()).paused).toBe(true);
+ }finally{held.resolve();}
+});

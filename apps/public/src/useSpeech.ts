@@ -7,6 +7,7 @@ type PlayRequest={texts:string[];rate:number;onEnd?:()=>void;offset:number;clip?
 type PreparedClip={clip:AudioClip;player:HTMLAudioElement;blobURL:string};
 type PreloadedClip={controller:AbortController;blob?:Blob;ready?:Promise<void>};
 const networkStartupTimeout=12000;
+const recordingPreloadGrace=600;
 const speechStopTimeout=120;
 const clipSource=(path:string)=>new URL(import.meta.env.BASE_URL+path,location.href).href;
 const policyError=(error:unknown)=>error instanceof DOMException?error.name==='NotAllowedError':(error as {name?:string})?.name==='NotAllowedError';
@@ -166,8 +167,17 @@ export function useSpeech(notify:(s:string)=>void){
      };
      player.onplaying=()=>{if(media.current===player){started();time();}};
      player.onwaiting=player.onstalled=()=>{if(valid()&&media.current===player&&player.readyState<3)setPreparation(pendingState);};
-     const seek=()=>{if(!current()||media.current!==player)return;if(Number.isFinite(player.duration)&&player.duration>0)player.currentTime=player.duration*Math.min(.999,Math.max(0,next.startFraction));time();};
-     if(player.readyState>=1)seek();else player.onloadedmetadata=seek;
+     if(next.startFraction>0){
+      const seek=()=>{
+       if(!current()||media.current!==player)return;
+       if(Number.isFinite(player.duration)&&player.duration>0)player.currentTime=player.duration*Math.min(.999,next.startFraction);
+      };
+      if(player.readyState>=1)seek();else player.onloadedmetadata=seek;
+     }else if(player.currentTime>0){
+      // Rewind an existing player. Setting zero on a new player can start a
+      // redundant seek after decoding has already begun.
+      player.currentTime=0;
+     }
      player.ontimeupdate=time;player.onerror=failed;
      // Like App, sample the actual audio clock; a stall cannot advance the fill.
      mediaClock.current=setInterval(time,33);
@@ -209,9 +219,19 @@ export function useSpeech(notify:(s:string)=>void){
   };
   const stopping=waitForSpeech?speechStopping.current:null;
   const warming=automatic&&next.clip?preloaded.current.get(next.clip):undefined;
-  // Automatic entry can share the preload without spending a user gesture.
-  const pending=stopping||(warming&&!warming.blob?warming.ready:undefined);
-  if(pending)void pending.then(()=>nextSegment(0));else nextSegment(0);
+  if(stopping){void stopping.then(()=>nextSegment(0));return;}
+  if(warming?.ready&&!warming.blob){
+   // Give the fetch a chance to finish. If it is slow, let the media element
+   // start streaming instead of waiting for the entire file to download.
+   const begin=()=>{
+    if(!valid()||startupTimer.current!==timeout)return;
+    clearTimeout(timeout);startupTimer.current=undefined;
+    nextSegment(0);
+   };
+   const timeout=setTimeout(begin,recordingPreloadGrace);
+   startupTimer.current=timeout;
+   void warming.ready.then(begin);
+  }else nextSegment(0);
  },[cancelPlayback,stop,finish,clearMedia,discardClip,notify,progress]);
  const play=useCallback((texts:string[],rate=1,onEnd?:()=>void,offset=0,clip?:AudioClip,startFraction=0,intent?:PlayRequest['intent'])=>{
   start({texts:[...texts],rate,onEnd,offset,clip,startFraction,intent});
