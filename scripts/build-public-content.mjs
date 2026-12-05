@@ -53,8 +53,12 @@ try {
       // Practice already has separate image URLs. Reduce large JPEG transfers at
       // the original dimensions without changing the downloadable archive.
       if (jpeg && bytes.length >= 200_000) {
-        const optimized = execFileSync('convert', ['jpeg:-', '-auto-orient', '-interlace', 'Plane', '-quality', '88', 'jpeg:-'],
-          { input: bytes, maxBuffer: bytes.length * 2, stdio: ['pipe', 'pipe', 'pipe'] });
+        const inputPath = join(temporary, 'practice-input.jpg');
+        const outputPath = join(temporary, 'practice-output.jpg');
+        await writeFile(inputPath, bytes);
+        execFileSync('convert', ['-limit', 'thread', '1', inputPath, '-auto-orient', '-interlace', 'Plane', '-quality', '88', outputPath],
+          { timeout: 15_000, stdio: ['ignore', 'pipe', 'pipe'] });
+        const optimized = await readFile(outputPath);
         if (optimized.length < bytes.length) {
           bytes = optimized;
           filename = `${photo.id}-${digest(optimized)}.jpg`;
