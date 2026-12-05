@@ -1,4 +1,4 @@
-import {MAX_PACKAGE_BYTES} from '../../../packages/deck-format/src/archive.mjs';
+import {MAX_PACKAGE_BYTES, MAX_PHOTO_COUNT} from '../../../packages/deck-format/src/archive.mjs';
 
 export type SourceDeck = {
   deckID: string;
@@ -63,7 +63,7 @@ export function parseDeckSource(bytes: Uint8Array, source: string): SourceDeck[]
     const access = entry?.access;
     if (!uuid.test(deckID) || ids.has(deckID) || !title || title.length > 80 || !author || author.length > 120 || description.length > 2000
       || !Number.isSafeInteger(entry?.version) || entry.version < 1 || entry.version > 999_999_999
-      || !Number.isSafeInteger(entry?.photoCount) || entry.photoCount < 1 || entry.photoCount > 500
+      || !Number.isSafeInteger(entry?.photoCount) || entry.photoCount < 1 || entry.photoCount > MAX_PHOTO_COUNT
       || !Number.isSafeInteger(entry?.wordCount) || entry.wordCount < 0 || entry.wordCount > 5000
       || !Number.isSafeInteger(entry?.packageBytes) || entry.packageBytes < 1 || entry.packageBytes > MAX_PACKAGE_BYTES
       || typeof entry?.packageSHA256 !== 'string' || !sha256.test(entry.packageSHA256)

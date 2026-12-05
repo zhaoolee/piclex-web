@@ -16,6 +16,8 @@ async function collect(directory,prefix='piclex-web/'){
   }
 }
 await collect(root);
+const bytes = Object.values(files).reduce((total, file) => total + file.bytes, 0);
+if (bytes > 1_000_000_000) throw Error(`GitHub Pages artifact exceeds 1 GB: ${bytes} bytes`);
 const sourceRevision=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
 if(!/^[0-9a-f]{40}$/.test(sourceRevision))throw Error('Missing source revision');
 const releaseID=`${sourceRevision.slice(0,12)}-${sha(JSON.stringify(files)).slice(0,12)}`;

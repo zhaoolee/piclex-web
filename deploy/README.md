@@ -4,6 +4,8 @@
 
 ## 构建
 
+需要 ImageMagick 的 `convert` 命令生成网页练习用的 JPEG。卡组下载包保留原始图片。
+
 ```sh
 npm ci
 npm run test:deploy

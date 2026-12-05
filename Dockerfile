@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 FROM --platform=$BUILDPLATFORM node:24-alpine AS build
 WORKDIR /app
-RUN apk add --no-cache curl
+RUN apk add --no-cache curl imagemagick
 COPY package.json package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci
 COPY tsconfig.json vite.config.ts ./

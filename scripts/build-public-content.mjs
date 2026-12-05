@@ -47,8 +47,21 @@ try {
     await mkdir(join(directory, 'photos'), { recursive: true });
     const photos = [];
     for (const photo of parsed.photos) {
-      const path = `photos/${photo.id}.${photo.mime === 'image/jpeg' ? 'jpg' : 'png'}`;
-      await writeFile(join(directory, path), photo.bytes);
+      const jpeg = photo.mime === 'image/jpeg';
+      let bytes = photo.bytes;
+      let filename = `${photo.id}.${jpeg ? 'jpg' : 'png'}`;
+      // Practice already has separate image URLs. Reduce large JPEG transfers at
+      // the original dimensions without changing the downloadable archive.
+      if (jpeg && bytes.length >= 200_000) {
+        const optimized = execFileSync('convert', ['jpeg:-', '-auto-orient', '-interlace', 'Plane', '-quality', '88', 'jpeg:-'],
+          { input: bytes, maxBuffer: bytes.length * 2, stdio: ['pipe', 'pipe', 'pipe'] });
+        if (optimized.length < bytes.length) {
+          bytes = optimized;
+          filename = `${photo.id}-${digest(optimized)}.jpg`;
+        }
+      }
+      const path = `photos/${filename}`;
+      await writeFile(join(directory, path), bytes);
       photos.push({ id: photo.id, path: `library/${name}/${path}`, ...(photo.title ? { title: photo.title } : {}) });
     }
     const cover = await obtain(`${entry.packageSHA256}.jpg`, entry.coverURL, 4 * 1024 * 1024);
