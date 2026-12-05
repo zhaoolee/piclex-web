@@ -4,7 +4,8 @@
     "https://piclex.v2fy.com/public/subscriptions/nce1/feed.json",
     "https://piclex.v2fy.com/public/subscriptions/nce2/feed.json",
     "https://piclex.v2fy.com/public/subscriptions/classic-english-songs/feed.json",
-    "https://piclex.v2fy.com/public/subscriptions/classic-movie-quotes/feed.json"
+    "https://piclex.v2fy.com/public/subscriptions/classic-movie-quotes/feed.json",
+    "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/feed.json"
   ],
   "decks": [
     {
@@ -360,6 +361,40 @@
         "cac92d054dd1ff1ee0fdca510fe5f0f198ba5aba5a7d88fc03541bf71c5e1575",
         "af6a6a35588a8e50d48e1424d40517059b6ef03fcc4f06edc4d01cd1f0022075"
       ]
+    },
+    {
+      "deckID": "3c2eaf10-f893-4de8-8e77-ee709cb1c800",
+      "title": "经典电视剧台词",
+      "author": "zhaoolee",
+      "description": "从电视剧原片精选英语台词，搭配对应画面、中文翻译、重点表达与英文跟读音频。首部为《生活大爆炸》（The Big Bang Theory）第 1 季。",
+      "version": 1,
+      "photoCount": 51,
+      "wordCount": 51,
+      "packageURL": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/versions/1/deck-14c2fc04390410b5.piclexdeck",
+      "packageBytes": 17281673,
+      "packageSHA256": "14c2fc04390410b570b14fbb0dde22dd005261523b533383999b6ccb2f2593bb",
+      "coverURL": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/versions/1/cover-e8b6503ae6665577.jpg",
+      "access": "public",
+      "covers": {
+        "landscape": {
+          "mimeType": "image/jpeg",
+          "width": 1536,
+          "height": 1024,
+          "bytes": 216134,
+          "sha256": "ff1b043d61d7ee14080cf0a0a0d21e730ead10eb2be731ed918df7c5f87e7a77",
+          "url": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/versions/1/cover-landscape-ff1b043d61d7ee14.jpg"
+        },
+        "portrait": {
+          "mimeType": "image/jpeg",
+          "width": 1024,
+          "height": 1536,
+          "bytes": 275066,
+          "sha256": "e8b6503ae666557706195ec0222c484d720fcff4bcb4518684134097e6c8d459",
+          "url": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/versions/1/cover-portrait-e8b6503ae6665577.jpg"
+        }
+      },
+      "minimumIOS": "17.0",
+      "sourceURL": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/feed.json"
     }
   ]
 }
