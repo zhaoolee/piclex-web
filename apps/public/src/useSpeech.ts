@@ -5,7 +5,7 @@ import {createPlaybackProgress} from './playback-progress';
 import {createSpeechProgress} from './speech-progress.mjs';
 type PlayRequest={texts:string[];rate:number;onEnd?:()=>void;offset:number;clip?:AudioClip;startFraction:number;intent?:'automatic'|'replay'};
 type PreparedClip={clip:AudioClip;player:HTMLAudioElement;blobURL:string};
-type PreloadedClip={controller:AbortController;blob?:Blob};
+type PreloadedClip={controller:AbortController;blob?:Blob;ready?:Promise<void>};
 const networkStartupTimeout=12000;
 const speechStopTimeout=120;
 const clipSource=(path:string)=>new URL(import.meta.env.BASE_URL+path,location.href).href;
@@ -49,13 +49,14 @@ export function useSpeech(notify:(s:string)=>void){
    cache.set(clip,entry);
    // Use the downloaded Blob during playback so the browser does not have
    // to make a separate media range request after a successful preload.
-   void fetch(clipSource(clip.path),{signal:entry.controller.signal,priority:index===0?'auto':'low'}).then(async response=>{
+   const timeout=setTimeout(()=>entry.controller.abort(),networkStartupTimeout);
+   entry.ready=fetch(clipSource(clip.path),{signal:entry.controller.signal,priority:index===0?'auto':'low'}).then(async response=>{
     if(!response.ok)throw new Error('Recording download failed');
     const blob=await response.blob();
     if(cache.get(clip)!==entry)return;
     if(blob.size===clip.byteCount)entry.blob=blob;
     else cache.delete(clip);
-   }).catch(()=>{if(cache.get(clip)===entry)cache.delete(clip);});
+   }).catch(()=>{if(cache.get(clip)===entry)cache.delete(clip);}).finally(()=>clearTimeout(timeout));
   });
  },[]);
  const cancelPlayback=useCallback((waitForSpeech=false)=>{
@@ -137,6 +138,9 @@ export function useSpeech(notify:(s:string)=>void){
      const clip=next.clip,cached=preloaded.current.get(clip);
      if(prepared.current?.clip!==clip||prepared.current.player.error||(cached?.blob&&!prepared.current.blobURL)){
       discardClip();
+      // Explicit playback stays in its user gesture. If the preload is still
+      // pending, let the media element own the download instead.
+      if(cached&&!cached.blob){cached.controller.abort();preloaded.current.delete(clip);}
       let blobURL='';
       if(cached?.blob)blobURL=URL.createObjectURL(cached.blob);
       else if(next.clip.dataBase64){const bytes=Uint8Array.from(atob(next.clip.dataBase64),c=>c.charCodeAt(0));blobURL=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}));}
@@ -204,7 +208,10 @@ export function useSpeech(notify:(s:string)=>void){
    }catch{fail('朗读暂时不可用，请检查浏览器的语音与播放权限。');}
   };
   const stopping=waitForSpeech?speechStopping.current:null;
-  if(stopping)void stopping.then(()=>nextSegment(0));else nextSegment(0);
+  const warming=automatic&&next.clip?preloaded.current.get(next.clip):undefined;
+  // Automatic entry can share the preload without spending a user gesture.
+  const pending=stopping||(warming&&!warming.blob?warming.ready:undefined);
+  if(pending)void pending.then(()=>nextSegment(0));else nextSegment(0);
  },[cancelPlayback,stop,finish,clearMedia,discardClip,notify,progress]);
  const play=useCallback((texts:string[],rate=1,onEnd?:()=>void,offset=0,clip?:AudioClip,startFraction=0,intent?:PlayRequest['intent'])=>{
   start({texts:[...texts],rate,onEnd,offset,clip,startFraction,intent});

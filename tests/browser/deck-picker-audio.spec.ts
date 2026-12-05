@@ -121,8 +121,8 @@ test('free dictation downloads current and next recordings before replay and reu
  await page.goto('/piclex-web/#/deck/'+tv.id+'?module=listening&mode=free&photo=1');
  const fetched=await Promise.all(downloads);
  expect(await Promise.all(fetched.map(response=>response.finished()))).toEqual([null,null]);
- const requestsBeforeReplay=requests.length;
+ expect(requests).toEqual(['fetch','fetch']);
  await page.getByRole('button',{name:/^(播放句子|重新播放)$/}).click();
  await expect.poll(()=>page.evaluate(()=>(window as any).__dictationMedia.at(-1)?.currentTime||0)).toBeGreaterThan(.1);
- expect(requests.length).toBe(requestsBeforeReplay);
+ expect(requests).toEqual(['fetch','fetch']);
 });
