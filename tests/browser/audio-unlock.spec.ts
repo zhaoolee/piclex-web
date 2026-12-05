@@ -28,7 +28,7 @@ async function until<T>(cdp:CDPSession,expression:string,accept:(value:T)=>boole
 }
 async function instrumentMedia(page:Page){
  await page.addInitScript(()=>{
-  const w=window as any,Original=window.Audio,clip=(src:string)=>src.includes('/library/')&&src.endsWith('.mp3');
+  const w=window as any,Original=window.Audio,clip=(src:string)=>src.startsWith('blob:')||src.includes('/library/')&&src.endsWith('.mp3');
   w.__media=[];w.__mediaAttempts=0;w.__mediaPlayed=0;w.__mediaErrors=[];w.__mediaSources=[];
   w.Audio=class extends Original{
    constructor(src?:string){super(src);if(src&&clip(src)){w.__media.push(this);w.__mediaSources.push(src);}}
