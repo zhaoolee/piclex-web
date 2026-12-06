@@ -101,7 +101,7 @@ test('Galway Girl preloads the next recording and advances without a new network
 test('free dictation downloads current and next recordings before replay and reuses the current clip',async({page})=>{
  const tv=catalog.find((item:any)=>item.id==='3c2eaf10-f893-4de8-8e77-ee709cb1c800');
  const tvDeck=JSON.parse(fs.readFileSync('apps/public/public/'+tv.payload,'utf8'));
- const [first,next]=tvDeck.words;
+ const [first,next]=tvDeck.words.filter((word:{audio?:{path:string}})=>word.audio);
  const loadedPaths=[first.audio.path,next.audio.path];
  const requests:string[]=[];
  await page.route(url=>loadedPaths.some(audio=>url.pathname.endsWith('/'+audio)),async route=>{
