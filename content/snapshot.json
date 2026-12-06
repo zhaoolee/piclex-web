@@ -367,13 +367,13 @@
       "title": "经典电视剧台词",
       "author": "zhaoolee",
       "description": "从电视剧原片精选英语台词，搭配对应画面、中文翻译、重点表达与英文跟读音频。已收录《生活大爆炸》第 1 季及《老友记》全 10 季。",
-      "version": 3,
+      "version": 4,
       "photoCount": 760,
       "wordCount": 1858,
-      "packageURL": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/versions/3/deck-49719078e234d68c.piclexdeck",
-      "packageBytes": 82027680,
-      "packageSHA256": "49719078e234d68ccf290a2fc24b397a188126f00c7f42cab131490b4a7882cd",
-      "coverURL": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/versions/3/cover-e8b6503ae6665577.jpg",
+      "packageURL": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/versions/4/deck-2f9916c0d4ca6ce8.piclexdeck",
+      "packageBytes": 82022879,
+      "packageSHA256": "2f9916c0d4ca6ce83cd9f8a2bfc4309856a64519d06f24203cad4a689a1505b2",
+      "coverURL": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/versions/4/cover-e8b6503ae6665577.jpg",
       "access": "public",
       "covers": {
         "landscape": {
@@ -382,7 +382,7 @@
           "height": 1024,
           "bytes": 216134,
           "sha256": "ff1b043d61d7ee14080cf0a0a0d21e730ead10eb2be731ed918df7c5f87e7a77",
-          "url": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/versions/3/cover-landscape-ff1b043d61d7ee14.jpg"
+          "url": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/versions/4/cover-landscape-ff1b043d61d7ee14.jpg"
         },
         "portrait": {
           "mimeType": "image/jpeg",
@@ -390,7 +390,7 @@
           "height": 1536,
           "bytes": 275066,
           "sha256": "e8b6503ae666557706195ec0222c484d720fcff4bcb4518684134097e6c8d459",
-          "url": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/versions/3/cover-portrait-e8b6503ae6665577.jpg"
+          "url": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/versions/4/cover-portrait-e8b6503ae6665577.jpg"
         }
       },
       "minimumIOS": "17.0",
