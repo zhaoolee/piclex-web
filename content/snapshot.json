@@ -367,14 +367,14 @@
       "deckID": "3c2eaf10-f893-4de8-8e77-ee709cb1c800",
       "title": "经典电视剧台词",
       "author": "zhaoolee",
-      "description": "精选《老友记》和《生活大爆炸》中最有辨识度的经典台词，搭配原剧画面、中文翻译、常用表达与英文跟读音频。",
-      "version": 6,
-      "photoCount": 35,
-      "wordCount": 83,
-      "packageURL": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/versions/6/deck-3b486bf308c58b4d.piclexdeck",
-      "packageBytes": 4304087,
-      "packageSHA256": "3b486bf308c58b4d85c22eab2fdf7402a15f30577a80d27faee13565101b1f9c",
-      "coverURL": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/versions/6/cover-e8b6503ae6665577.jpg",
+      "description": "从电视剧原片精选英语台词，搭配对应画面、中文翻译、重点表达与英文跟读音频。已收录《生活大爆炸》第 1 季及《老友记》全 10 季。",
+      "version": 7,
+      "photoCount": 760,
+      "wordCount": 1768,
+      "packageURL": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/versions/7/deck-1738e1c4629b6c0c.piclexdeck",
+      "packageBytes": 79006248,
+      "packageSHA256": "1738e1c4629b6c0c0a75d401c76ad13d125a9fc586dc3278b099dcbe2e3e9c99",
+      "coverURL": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/versions/7/cover-e8b6503ae6665577.jpg",
       "access": "public",
       "covers": {
         "landscape": {
@@ -383,7 +383,7 @@
           "height": 1024,
           "bytes": 216134,
           "sha256": "ff1b043d61d7ee14080cf0a0a0d21e730ead10eb2be731ed918df7c5f87e7a77",
-          "url": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/versions/6/cover-landscape-ff1b043d61d7ee14.jpg"
+          "url": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/versions/7/cover-landscape-ff1b043d61d7ee14.jpg"
         },
         "portrait": {
           "mimeType": "image/jpeg",
@@ -391,13 +391,14 @@
           "height": 1536,
           "bytes": 275066,
           "sha256": "e8b6503ae666557706195ec0222c484d720fcff4bcb4518684134097e6c8d459",
-          "url": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/versions/6/cover-portrait-e8b6503ae6665577.jpg"
+          "url": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/versions/7/cover-portrait-e8b6503ae6665577.jpg"
         }
       },
       "minimumIOS": "17.0",
       "sourceURL": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/feed.json",
-      "learningSHA256": "e202167ac4907eb114f23ec04fcb7e4b639f50cb84f6471014b24ea2a8253ab3",
+      "learningSHA256": "8a3669529741431226e78def1a1c3a6f434be92ee90332204d79e1fc61d79be3",
       "progressAliases": [
+        "e202167ac4907eb114f23ec04fcb7e4b639f50cb84f6471014b24ea2a8253ab3",
         "314d53ee5f8c0efcc807f767f641b44b803de9b773c02d6d376747a6bffe00cb",
         "4d98e0af1a8a45d850dcc3bf0350f55b10d78db70c58d485a93fb8249766f85a",
         "9344d9c4ca1d82fa255c87b455c03d4a23294b37869cf993547995e1f4b98bd4",
