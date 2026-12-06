@@ -286,13 +286,13 @@
       "title": "经典电影台词",
       "author": "zhaoolee",
       "description": "每张卡学习一句电影台词，配有原片画面、中译和一个学习词。现有300张，共300句不同台词，持续按每部电影五句更新。新增 300 段 DeepSeek Stella AI 生成的英文朗读。",
-      "version": 32,
+      "version": 33,
       "photoCount": 300,
       "wordCount": 1020,
-      "packageURL": "https://piclex.v2fy.com/public/subscriptions/classic-movie-quotes/versions/32/deck-ff0fa3d8f6819b72.piclexdeck",
-      "packageBytes": 64846879,
-      "packageSHA256": "ff0fa3d8f6819b720f71435ded96cd023e39c195c9e726d3ac97d952f3555bf3",
-      "coverURL": "https://piclex.v2fy.com/public/subscriptions/classic-movie-quotes/versions/32/cover-531f32a58c785ee1.jpg",
+      "packageURL": "https://piclex.v2fy.com/public/subscriptions/classic-movie-quotes/versions/33/deck-efe8d94d61f83d77.piclexdeck",
+      "packageBytes": 62948411,
+      "packageSHA256": "efe8d94d61f83d772eb5935a73d5f21108748316e497d1e53451d205cee97fcc",
+      "coverURL": "https://piclex.v2fy.com/public/subscriptions/classic-movie-quotes/versions/33/cover-531f32a58c785ee1.jpg",
       "access": "public",
       "covers": {
         "landscape": {
@@ -301,7 +301,7 @@
           "height": 1024,
           "bytes": 288243,
           "sha256": "477457adfbd6362b442180a4e3e9ee94d145aa17bf4a5b9ec6e4108ba7f7c373",
-          "url": "https://piclex.v2fy.com/public/subscriptions/classic-movie-quotes/versions/32/cover-landscape-477457adfbd6362b.jpg"
+          "url": "https://piclex.v2fy.com/public/subscriptions/classic-movie-quotes/versions/33/cover-landscape-477457adfbd6362b.jpg"
         },
         "portrait": {
           "mimeType": "image/jpeg",
@@ -309,13 +309,14 @@
           "height": 1536,
           "bytes": 270472,
           "sha256": "531f32a58c785ee1d45d972f53d7bc3a0e58ab51f7f95f85a732536c06698ae0",
-          "url": "https://piclex.v2fy.com/public/subscriptions/classic-movie-quotes/versions/32/cover-portrait-531f32a58c785ee1.jpg"
+          "url": "https://piclex.v2fy.com/public/subscriptions/classic-movie-quotes/versions/33/cover-portrait-531f32a58c785ee1.jpg"
         }
       },
       "minimumIOS": "17.0",
       "sourceURL": "https://piclex.v2fy.com/public/subscriptions/classic-movie-quotes/feed.json",
-      "learningSHA256": "b23633d03cebe1e0595a735a07ba14d1aa49d0753b6eac90c6d3e6d57cf8fc05",
+      "learningSHA256": "f95edae0f1ebdfbf45a3fe5dfb33093b5eba8ced900672fe232c0cc6aaea197a",
       "progressAliases": [
+        "b23633d03cebe1e0595a735a07ba14d1aa49d0753b6eac90c6d3e6d57cf8fc05",
         "e1fd47b730eb15dc993b22821418dda4b1430ac317d01cfddfcccc2dad5073b8",
         "576adf6a93c47e92a198b50c9d9147f13918612f2f249f5817a0f28514a13a05",
         "c9dcbedc3e9233ef1ff0b7a8118cdebd107c4b47967656ef9885dbbd786025b1",
@@ -366,14 +367,14 @@
       "deckID": "3c2eaf10-f893-4de8-8e77-ee709cb1c800",
       "title": "经典电视剧台词",
       "author": "zhaoolee",
-      "description": "从电视剧原片精选英语台词，搭配对应画面、中文翻译、重点表达与英文跟读音频。已收录《生活大爆炸》第 1 季及《老友记》全 10 季。",
-      "version": 5,
-      "photoCount": 760,
-      "wordCount": 1848,
-      "packageURL": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/versions/5/deck-46065a3c1b2aef37.piclexdeck",
-      "packageBytes": 82013162,
-      "packageSHA256": "46065a3c1b2aef3790c2835edb41f4f2425335fca898cb64740f77e22bd472b8",
-      "coverURL": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/versions/5/cover-e8b6503ae6665577.jpg",
+      "description": "精选《老友记》和《生活大爆炸》中最有辨识度的经典台词，搭配原剧画面、中文翻译、常用表达与英文跟读音频。",
+      "version": 6,
+      "photoCount": 35,
+      "wordCount": 83,
+      "packageURL": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/versions/6/deck-3b486bf308c58b4d.piclexdeck",
+      "packageBytes": 4304087,
+      "packageSHA256": "3b486bf308c58b4d85c22eab2fdf7402a15f30577a80d27faee13565101b1f9c",
+      "coverURL": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/versions/6/cover-e8b6503ae6665577.jpg",
       "access": "public",
       "covers": {
         "landscape": {
@@ -382,7 +383,7 @@
           "height": 1024,
           "bytes": 216134,
           "sha256": "ff1b043d61d7ee14080cf0a0a0d21e730ead10eb2be731ed918df7c5f87e7a77",
-          "url": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/versions/5/cover-landscape-ff1b043d61d7ee14.jpg"
+          "url": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/versions/6/cover-landscape-ff1b043d61d7ee14.jpg"
         },
         "portrait": {
           "mimeType": "image/jpeg",
@@ -390,13 +391,14 @@
           "height": 1536,
           "bytes": 275066,
           "sha256": "e8b6503ae666557706195ec0222c484d720fcff4bcb4518684134097e6c8d459",
-          "url": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/versions/5/cover-portrait-e8b6503ae6665577.jpg"
+          "url": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/versions/6/cover-portrait-e8b6503ae6665577.jpg"
         }
       },
       "minimumIOS": "17.0",
       "sourceURL": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/feed.json",
-      "learningSHA256": "314d53ee5f8c0efcc807f767f641b44b803de9b773c02d6d376747a6bffe00cb",
+      "learningSHA256": "e202167ac4907eb114f23ec04fcb7e4b639f50cb84f6471014b24ea2a8253ab3",
       "progressAliases": [
+        "314d53ee5f8c0efcc807f767f641b44b803de9b773c02d6d376747a6bffe00cb",
         "4d98e0af1a8a45d850dcc3bf0350f55b10d78db70c58d485a93fb8249766f85a",
         "9344d9c4ca1d82fa255c87b455c03d4a23294b37869cf993547995e1f4b98bd4",
         "5a92bca4f1766c3719ed07cae632d8c49990dbb8f9e14a8393b536d09f01f988"

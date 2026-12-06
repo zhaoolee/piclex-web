@@ -130,7 +130,8 @@ test('free dictation downloads current and next recordings before replay and reu
 test('free dictation streams past a slow preload and advances its replay bar from the real clip',async({page},info)=>{
  const tv=catalog.find((item:any)=>item.id==='3c2eaf10-f893-4de8-8e77-ee709cb1c800');
  const deck=JSON.parse(fs.readFileSync('apps/public/public/'+tv.payload,'utf8'));
- const word=deck.words.find((item:any)=>item.occurrenceID==='S01E07-02');
+ const word=deck.words.find((item:any)=>item.occurrenceID==='FR-sarcastic-comment');
+ expect(word?.audio?.path).toBeTruthy();
  const requests:string[]=[];
  const held=Promise.withResolvers<void>();
  await page.route(url=>url.pathname.endsWith('/'+word.audio.path),async route=>{
