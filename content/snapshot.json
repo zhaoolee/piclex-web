@@ -377,12 +377,12 @@
       "title": "经典电视剧台词",
       "author": "zhaoolee",
       "description": "从电视剧原片精选英语台词，搭配对应画面、中文翻译、重点表达与英文跟读音频。已收录《生活大爆炸》第 1 季及《老友记》全 10 季。",
-      "version": 10,
+      "version": 11,
       "photoCount": 760,
       "wordCount": 3653,
-      "packageURL": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/versions/10/deck-03afe4fcb9efda7b.piclexdeck",
-      "packageBytes": 80861327,
-      "packageSHA256": "03afe4fcb9efda7bb834c1ec46eabd38bff51c1407c875f3294ee0818fb85a3d",
+      "packageURL": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/versions/11/deck-247daf3377336f3f.piclexdeck",
+      "packageBytes": 80904848,
+      "packageSHA256": "247daf3377336f3f847957174738030ae9ce171e58e82b029e275bf6ce656335",
       "coverURL": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/versions/8/cover-e8b6503ae6665577.jpg",
       "access": "public",
       "covers": {
@@ -406,6 +406,7 @@
       "minimumIOS": "17.0",
       "sourceURL": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/feed.json",
       "progressAliases": [
+        "3dcaba76df389e74c462ac780addc692a3daab953d262ad2e734802ffc925eae",
         "8a3669529741431226e78def1a1c3a6f434be92ee90332204d79e1fc61d79be3",
         "e202167ac4907eb114f23ec04fcb7e4b639f50cb84f6471014b24ea2a8253ab3",
         "314d53ee5f8c0efcc807f767f641b44b803de9b773c02d6d376747a6bffe00cb",
@@ -414,7 +415,7 @@
         "5a92bca4f1766c3719ed07cae632d8c49990dbb8f9e14a8393b536d09f01f988",
         "93dce7f7c12e6d70eb8cc7c7a9ad644398a496edc897f681ec61c7b65eb5c435"
       ],
-      "learningSHA256": "3dcaba76df389e74c462ac780addc692a3daab953d262ad2e734802ffc925eae"
+      "learningSHA256": "8484660ba4dbd7bdc174c3392203412bed0858276b58e9cd5412353c953ca15e"
     },
     {
       "deckID": "bcf54ec3-2483-4dc0-88f5-fa9b1a11944d",
