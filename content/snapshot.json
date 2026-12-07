@@ -415,6 +415,24 @@
         "93dce7f7c12e6d70eb8cc7c7a9ad644398a496edc897f681ec61c7b65eb5c435"
       ],
       "learningSHA256": "3dcaba76df389e74c462ac780addc692a3daab953d262ad2e734802ffc925eae"
+    },
+    {
+      "deckID": "bcf54ec3-2483-4dc0-88f5-fa9b1a11944d",
+      "title": "办公室交谈",
+      "description": "五个办公室日常场景，练习介绍自己、问候同事、确认姓名、介绍同事和结束闲聊。每张卡包含四轮中英对白和四个附美式音标的实用表达。",
+      "version": 1,
+      "photoCount": 5,
+      "wordCount": 20,
+      "packageBytes": 1889361,
+      "packageSHA256": "63ff7c5b5835a4ae504b3b250139846cc07b413a71a9ae3edba6e8f8aedbade5",
+      "coverURL": "https://piclex.v2fy.com/decks/bcf54ec3-2483-4dc0-88f5-fa9b1a11944d/v1-63ff7c5b5835a4ae/cover.jpg",
+      "author": "摄影学英语",
+      "access": "public",
+      "packageURL": "https://piclex.v2fy.com/decks/bcf54ec3-2483-4dc0-88f5-fa9b1a11944d/v1-63ff7c5b5835a4ae/deck.piclexdeck",
+      "minimumIOS": "17.0",
+      "sourceURL": "https://piclex.v2fy.com/decks/source.json",
+      "learningSHA256": "cbf225b60b75e714d1182ab1eda3283660614feb7c141926205d039a14037d83",
+      "progressAliases": []
     }
   ]
 }
