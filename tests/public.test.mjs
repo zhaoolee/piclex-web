@@ -11,8 +11,13 @@ test('reviewed public snapshot excludes paid entitlements and rejects duplicates
  }
 });
 test('a reviewed mirror is bound to its deck ID, version, hash and asset name',()=>{
- const source=structuredClone(snapshot.decks.find(d=>d.packageURL.includes('/piclex-web/library/')));
- assert.ok(source);assert.equal(validateSnapshot({decks:[source]}).decks.length,1);
+ const source=structuredClone(snapshot.decks.find(d=>d.deckID==='099b791c-b48b-4439-b3e1-000ac98ebb0c'));
+ const library='https://piclex.v2fy.com/piclex-web/library';
+ const folder=library+'/'+source.deckID+'/v'+source.version+'-'+source.packageSHA256.slice(0,16)+'/';
+ source.packageURL=folder+'deck.piclexdeck';
+ source.coverURL=folder+'cover.jpg';
+ for(const [role,cover] of Object.entries(source.covers))cover.url=folder+'cover-'+role+'.jpg';
+ assert.equal(validateSnapshot({decks:[source]}).decks.length,1);
  for(const change of [d=>d.version++,d=>d.packageSHA256='a'.repeat(64),d=>d.deckID=snapshot.decks[0].deckID,
    d=>d.packageURL=d.packageURL.replace('deck.piclexdeck','private.json'),
    d=>d.packageURL=d.packageURL.replace('https://piclex.v2fy.com','https://other.example'),

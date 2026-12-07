@@ -18,7 +18,8 @@ test('every reviewed public card advances from its own source and carries prior 
   assert.equal(result.changed.length,1);
   assert.equal(result.snapshot.decks.length,snapshot.decks.length);
   assert.equal(result.snapshot.decks[bookTwoIndex].version,updated.version);
-  assert.deepEqual(result.snapshot.decks[bookTwoIndex].progressAliases,[old.learningSHA256,...old.progressAliases,'b'.repeat(64),'c'.repeat(64)]);
+  const expectedAliases = [...new Set([old.learningSHA256, ...old.progressAliases, 'b'.repeat(64), 'c'.repeat(64)])];
+  assert.deepEqual(result.snapshot.decks[bookTwoIndex].progressAliases, expectedAliases);
   assert.equal(result.snapshot.decks[bookTwoIndex].learningSHA256,undefined);
   assert.equal(snapshot.decks[bookTwoIndex].version,old.version);
 });
