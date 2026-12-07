@@ -86,10 +86,15 @@ test('photo picker opens at the current photo on every visit',async({page},info)
  const tv=catalog.find((entry:{title:string})=>entry.title==='经典电视剧台词');
  const television=JSON.parse(fs.readFileSync('apps/public/public/'+tv.payload,'utf8'));
  const photoNumber=134;
- const word=television.words.findLast((item:{imageIndex:number})=>item.imageIndex===photoNumber-1);
+ const word=television.words.find((item:{imageIndex:number;example:string})=>item.imageIndex===photoNumber-1&&item.example.trim());
  const last=television.photos.length;
  expect(word).toBeTruthy();
- await page.goto('/piclex-web/#/deck/'+tv.id+'?module=listening&mode=free&photo='+photoNumber+'&word='+encodeURIComponent(word.id));
+ const goToPhoto=async()=>{
+  await page.goto('/piclex-web/#/deck/'+tv.id+'?module=listening&mode=free&photo='+photoNumber+'&word='+encodeURIComponent(word.id));
+  await expect(page.getByRole('region',{name:'自由听写',exact:true})).toBeVisible();
+  await expect.poll(()=>parameters(page.url()).get('photo')).toBe(String(photoNumber));
+ };
+ await goToPhoto();
  const picker=page.getByRole('dialog',{name:'选择照片'});
  const close=picker.getByRole('button',{name:'关闭',exact:true});
  const photo=(number:number)=>picker.getByRole('button',{name:new RegExp('^照片 '+number+'(?:，|$)')});
@@ -141,7 +146,7 @@ test('photo picker opens at the current photo on every visit',async({page},info)
  await press(close);
  await expect(picker).toHaveCount(0);
 
- await page.goto('/piclex-web/#/deck/'+tv.id+'?module=listening&mode=free&photo='+photoNumber+'&word='+encodeURIComponent(word.id));
+ await goToPhoto();
  await open();
  await expectTopRow(photoNumber);
 });
