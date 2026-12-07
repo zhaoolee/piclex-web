@@ -2,6 +2,7 @@ import {test,expect,type Page} from '@playwright/test';
 import fs from 'node:fs';
 import {resolve} from 'node:path';
 import {fillEnglish,fillSpelling} from './helpers/spelling';
+import {isolatePracticeAudio} from './helpers/silent-practice';
 const catalog=JSON.parse(fs.readFileSync('apps/public/public/library/catalog.json','utf8')),card=catalog[0],deck=JSON.parse(fs.readFileSync('apps/public/public/'+card.payload,'utf8'));
 const parameters=(url:string)=>new URLSearchParams(url.split('?').at(-1));
 // Serve the same production build HTML from disk so Linux WebKit's document
@@ -79,6 +80,70 @@ test('a long free dictation scrolls below the stationary photo and gallery butto
  await page.getByRole('button',{name:'下一个',exact:true}).click();
  await expect(answer).toHaveCount(0);
  await expect.poll(()=>pane.evaluate(node=>node.scrollTop)).toBe(0);
+});
+test('photo picker opens at the current photo on every visit',async({page},info)=>{
+ await isolatePracticeAudio(page);
+ const tv=catalog.find((entry:{title:string})=>entry.title==='经典电视剧台词');
+ const television=JSON.parse(fs.readFileSync('apps/public/public/'+tv.payload,'utf8'));
+ const photoNumber=134;
+ const word=television.words.findLast((item:{imageIndex:number})=>item.imageIndex===photoNumber-1);
+ const last=television.photos.length;
+ expect(word).toBeTruthy();
+ await page.goto('/piclex-web/#/deck/'+tv.id+'?module=listening&mode=free&photo='+photoNumber+'&word='+encodeURIComponent(word.id));
+ const picker=page.getByRole('dialog',{name:'选择照片'});
+ const close=picker.getByRole('button',{name:'关闭',exact:true});
+ const photo=(number:number)=>picker.getByRole('button',{name:new RegExp('^照片 '+number+'(?:，|$)')});
+ const press=(locator:ReturnType<Page['locator']>)=>info.project.use.hasTouch?locator.tap():locator.click();
+ const open=async()=>{
+  await press(page.locator('.photo-open-icon'));
+  await expect(picker).toBeVisible();
+  await expect(close).toBeFocused();
+ };
+ const selected=async(number:number)=>{
+  const card=photo(number);
+  await expect(card).toHaveAttribute('aria-pressed','true');
+  await expect(card).toBeInViewport({ratio:0.99});
+  return card;
+ };
+ const expectTopRow=async(number:number)=>{
+  const card=await selected(number);
+  const gap=await card.evaluate(node=>{
+   const header=node.closest('dialog')!.querySelector('header')!;
+   return node.getBoundingClientRect().top-header.getBoundingClientRect().bottom;
+  });
+  expect(gap).toBeGreaterThanOrEqual(-1);
+  expect(gap).toBeLessThan(16);
+ };
+
+ await open();
+ await expectTopRow(photoNumber);
+ await expect(photo(1)).not.toBeInViewport();
+ const nextPhoto=photoNumber+3;
+ await press(photo(nextPhoto));
+ await expect.poll(()=>parameters(page.url()).get('photo')).toBe(String(nextPhoto));
+ await open();
+ await expectTopRow(nextPhoto);
+
+ await picker.evaluate(node=>{node.scrollTop=0;});
+ await expect(picker.getByRole('button',{name:'分享卡组',exact:true})).toBeInViewport();
+ await expect(picker.getByRole('button',{name:'下载卡组',exact:true})).toBeInViewport();
+ await press(photo(1));
+ await open();
+ await selected(1);
+ expect(await picker.evaluate(node=>node.scrollTop)).toBe(0);
+ await expect(picker.getByRole('button',{name:'分享卡组',exact:true})).toBeInViewport();
+
+ await picker.evaluate(node=>{node.scrollTop=node.scrollHeight;});
+ await press(photo(last));
+ await expect.poll(()=>parameters(page.url()).get('photo')).toBe(String(last));
+ await open();
+ await selected(last);
+ await press(close);
+ await expect(picker).toHaveCount(0);
+
+ await page.goto('/piclex-web/#/deck/'+tv.id+'?module=listening&mode=free&photo='+photoNumber+'&word='+encodeURIComponent(word.id));
+ await open();
+ await expectTopRow(photoNumber);
 });
 test('share restores module, photo and sentence in a fresh browser without sender progress',async({page,browser})=>{
  await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async(text:string)=>{(window as any).__shared=text;}}}));
