@@ -3,12 +3,12 @@ import path from 'node:path';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 import {unzipSync,zipSync,strFromU8,strToU8} from 'fflate';
-async function open(page:any,withPronunciation=false){
+async function open(page:any,phoneticUS='',chinese=''){
  await page.goto('/piclex-web/#/decks',{waitUntil:'domcontentloaded'});
  const file=path.resolve('tests/fixtures/demo/decks/cafe.piclexdeck');
- if(withPronunciation){
+ if(phoneticUS){
   const files=unzipSync(fs.readFileSync(file)),manifest=JSON.parse(strFromU8(files['manifest.json'])),entry=manifest.photos[0],photo=JSON.parse(strFromU8(files[entry.jsonPath]));
-  photo.labels[0].phoneticUS='/krəˈsɑːnt/';files[entry.jsonPath]=strToU8(JSON.stringify(photo));entry.jsonSHA256=createHash('sha256').update(files[entry.jsonPath]).digest('hex');files['manifest.json']=strToU8(JSON.stringify(manifest));
+  photo.labels[0].phoneticUS=phoneticUS;if(chinese)photo.labels[0].chinese=chinese;files[entry.jsonPath]=strToU8(JSON.stringify(photo));entry.jsonSHA256=createHash('sha256').update(files[entry.jsonPath]).digest('hex');files['manifest.json']=strToU8(JSON.stringify(manifest));
   await page.getByLabel('选择照片卡组文件').setInputFiles({name:'hint-pronunciation.piclexdeck',mimeType:'application/octet-stream',buffer:Buffer.from(zipSync(files,{level:0}))});
  }else await page.getByLabel('选择照片卡组文件').setInputFiles(file);
  await expect(page.getByRole('textbox',{name:'输入英文',exact:true})).toBeVisible();
@@ -120,7 +120,7 @@ for(const colorScheme of ['light','dark'] as const)test(`no result line moves an
 });
 
 for(const colorScheme of ['light','dark'] as const)test(`Chinese hint toggles real blur without replacing text or moving pronunciation: ${colorScheme}`,async({page},info)=>{
- await page.emulateMedia({colorScheme});await open(page,true);await page.getByRole('button',{name:'关闭提示',exact:true}).click();
+ await page.emulateMedia({colorScheme});await open(page,'/krəˈsɑːnt/');await page.getByRole('button',{name:'关闭提示',exact:true}).click();
  const row=page.locator('.native-hint'),heading=row.locator('h1'),phonetic=row.locator('small'),field=page.getByRole('textbox',{name:'输入英文',exact:true});
  const chinese=await heading.textContent(),pronunciation=await phonetic.textContent();expect(pronunciation).toBe('/krəˈsɑːnt/');
  const geometry=()=>row.evaluate(n=>[n,n.querySelector('h1')!,n.querySelector('small')!,document.querySelector('.native-answer')!].map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};}));
@@ -150,4 +150,16 @@ for(const colorScheme of ['light','dark'] as const)test(`Chinese hint toggles re
  await page.getByRole('tab',{name:'练听力',exact:true}).click();await page.getByRole('tab',{name:'拼单词',exact:true}).click();await expect(heading.locator('span')).toHaveCSS('filter','blur(6px)');
  await page.getByRole('button',{name:/^不认识/}).click();await page.getByRole('button',{name:'下一个',exact:true}).click();await expect(heading).not.toHaveText(chinese!);await expect(heading.locator('span')).toHaveCSS('filter','blur(6px)');
  await page.emulateMedia({reducedMotion:'reduce'});await page.getByRole('button',{name:'显示中文提示',exact:true}).click();await expect(heading.locator('span')).toHaveCSS('filter','blur(0px)');await expect(heading.locator('span')).toHaveCSS('transition-duration','0s');
+});
+
+test('long spelling hints display the full phonetic line at phone width',async({page})=>{
+ await page.setViewportSize({width:320,height:740});
+ await open(page,'/ˈpʊtɪŋ neɪmz tə ˈfeɪsɪz/','把名字和人对上号');
+ const phonetic=page.locator('.native-hint small');
+ await expect(phonetic).toHaveText('/ˈpʊtɪŋ neɪmz tə ˈfeɪsɪz/');
+ await expect.poll(()=>phonetic.evaluate(element=>{
+  const ipa=element.getBoundingClientRect();
+  const button=element.closest('button')!.getBoundingClientRect();
+  return ipa.left>=button.left-1&&ipa.right<=button.right+1&&ipa.top>=button.top-1&&ipa.bottom<=button.bottom+1;
+ })).toBe(true);
 });
