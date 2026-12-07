@@ -126,21 +126,16 @@
       "deckID": "ba777e29-70c7-4706-8ea3-dd65f592ac16",
       "title": "下班后，去摄影吧！",
       "description": "程序员的摄影器材与影像英语：50个原创双语场景、200个摄影与视频学习词条，涵盖选购、镜头、参数、布光、配件、人像、外拍、后期、视频与声音。",
-      "version": 5,
+      "version": 6,
       "photoCount": 50,
       "wordCount": 200,
-      "packageBytes": 23510909,
-      "packageSHA256": "1ccd9831b62615d8f6b7b8c314e5041b7de23c12b3924930b16d56cd21ff0630",
-      "coverURL": "https://piclex.v2fy.com/decks/ba777e29-70c7-4706-8ea3-dd65f592ac16/v5-1ccd9831b62615d8/cover.jpg",
+      "packageBytes": 23510795,
+      "packageSHA256": "b7211300a254908b79e1182641553cfd340ce6e8ee8b2b8a122de69e391725cf",
+      "coverURL": "https://piclex.v2fy.com/decks/ba777e29-70c7-4706-8ea3-dd65f592ac16/v6-b7211300a254908b/cover.jpg",
       "author": "摄影学英语",
       "access": "public",
-      "packageURL": "https://piclex.v2fy.com/decks/ba777e29-70c7-4706-8ea3-dd65f592ac16/v5-1ccd9831b62615d8/deck.piclexdeck",
+      "packageURL": "https://piclex.v2fy.com/decks/ba777e29-70c7-4706-8ea3-dd65f592ac16/v6-b7211300a254908b/deck.piclexdeck",
       "minimumIOS": "17.0",
-      "sourceURL": "https://piclex.v2fy.com/decks/source.json",
-      "learningSHA256": "da3956dad9d249e446fe64ee2d32bce39d89d305a2bd84151306e8f5600149da",
-      "progressAliases": [
-        "bf3d984a0775ca9dd145cb5ddbdb3f4398d6d54c9a42fb6edb5e1d792488c1d0"
-      ],
       "covers": {
         "landscape": {
           "mimeType": "image/jpeg",
@@ -148,7 +143,7 @@
           "height": 1024,
           "bytes": 331869,
           "sha256": "5add242c231475e31ef9cbc9529cc14a185be7fcc6dd313863e2a6b9ff93e035",
-          "url": "https://piclex.v2fy.com/decks/ba777e29-70c7-4706-8ea3-dd65f592ac16/v5-1ccd9831b62615d8/cover-landscape.jpg"
+          "url": "https://piclex.v2fy.com/decks/ba777e29-70c7-4706-8ea3-dd65f592ac16/v6-b7211300a254908b/cover-landscape.jpg"
         },
         "portrait": {
           "mimeType": "image/jpeg",
@@ -156,9 +151,16 @@
           "height": 1536,
           "bytes": 320215,
           "sha256": "68f42aca3e76ed085eea0646ec6ec8938d77c428c702333ec14756ea0b1c4b1c",
-          "url": "https://piclex.v2fy.com/decks/ba777e29-70c7-4706-8ea3-dd65f592ac16/v5-1ccd9831b62615d8/cover-portrait.jpg"
+          "url": "https://piclex.v2fy.com/decks/ba777e29-70c7-4706-8ea3-dd65f592ac16/v6-b7211300a254908b/cover-portrait.jpg"
         }
-      }
+      },
+      "sourceURL": "https://piclex.v2fy.com/decks/source.json",
+      "progressAliases": [
+        "da3956dad9d249e446fe64ee2d32bce39d89d305a2bd84151306e8f5600149da",
+        "bf3d984a0775ca9dd145cb5ddbdb3f4398d6d54c9a42fb6edb5e1d792488c1d0",
+        "dc8f33e0bbfdd251cc712c1ff6944bb352de55b0fe1f701d4736cf55faf9f884"
+      ],
+      "learningSHA256": "dc8f33e0bbfdd251cc712c1ff6944bb352de55b0fe1f701d4736cf55faf9f884"
     },
     {
       "deckID": "c13f43cf-3e7d-461a-a7b8-5acb134210d8",
@@ -203,13 +205,13 @@
       "title": "新概念英语第二册",
       "author": "zhaoolee",
       "description": "个人学习：第1–96课，1054句按原句顺序，每句一个单词，保留重复词与重复句。241张原创场景配图。",
-      "version": 44,
+      "version": 46,
       "photoCount": 241,
       "wordCount": 1054,
-      "packageURL": "https://piclex.v2fy.com/public/subscriptions/nce2/versions/44/deck-82d4bdfb0b8fe5f8.piclexdeck",
-      "packageBytes": 133764117,
-      "packageSHA256": "82d4bdfb0b8fe5f88ac2f6d524c39847c54877476b96bfe098689dc2fbe61c64",
-      "coverURL": "https://piclex.v2fy.com/public/subscriptions/nce2/versions/44/cover-a8e1997d185be7ce.jpg",
+      "packageURL": "https://piclex.v2fy.com/public/subscriptions/nce2/versions/46/deck-11bbb93aa6be51b1.piclexdeck",
+      "packageBytes": 133768196,
+      "packageSHA256": "11bbb93aa6be51b1cf61893834e53578f446a21d55fd30c91398cb6d7e257792",
+      "coverURL": "https://piclex.v2fy.com/public/subscriptions/nce2/versions/45/cover-a8e1997d185be7ce.jpg",
       "access": "public",
       "covers": {
         "landscape": {
@@ -218,7 +220,7 @@
           "height": 1024,
           "bytes": 415613,
           "sha256": "9a00316406310707ab2b08be1d0a3d7b571265bbfd2217dcff05a028e453ca47",
-          "url": "https://piclex.v2fy.com/public/subscriptions/nce2/versions/44/cover-landscape-9a00316406310707.jpg"
+          "url": "https://piclex.v2fy.com/public/subscriptions/nce2/versions/45/cover-landscape-9a00316406310707.jpg"
         },
         "portrait": {
           "mimeType": "image/jpeg",
@@ -226,29 +228,31 @@
           "height": 1536,
           "bytes": 436438,
           "sha256": "a8e1997d185be7ce81a56ce6d67e16ec3adc141486632b5e23ba51c5afc0f0da",
-          "url": "https://piclex.v2fy.com/public/subscriptions/nce2/versions/44/cover-portrait-a8e1997d185be7ce.jpg"
+          "url": "https://piclex.v2fy.com/public/subscriptions/nce2/versions/45/cover-portrait-a8e1997d185be7ce.jpg"
         }
       },
       "minimumIOS": "17.0",
       "sourceURL": "https://piclex.v2fy.com/public/subscriptions/nce2/feed.json",
       "progressAliases": [
+        "4abfa00d53108c5eaffa45affb3684d7a70fab374a5f74cac477352b48fcb4ba",
         "c5c115bc12937537cd3c764b15efbc652996ad2d07e9aa1c850e1d98ec22163a",
-        "cadcdd18092f59217e7728f2e1bd1d53d091c4f18aab344a03a6c383df0c1a18"
+        "cadcdd18092f59217e7728f2e1bd1d53d091c4f18aab344a03a6c383df0c1a18",
+        "27e9765638968802c901dd116dc950c2d26036a22ecf3d906845e5134a2966ae"
       ],
-      "learningSHA256": "4abfa00d53108c5eaffa45affb3684d7a70fab374a5f74cac477352b48fcb4ba"
+      "learningSHA256": "27e9765638968802c901dd116dc950c2d26036a22ecf3d906845e5134a2966ae"
     },
     {
       "deckID": "0a1ff2e2-3db0-4bb1-889a-b27b62798cbe",
       "title": "经典英语歌曲",
       "author": "zhaoolee",
-      "description": "通过经典英语歌曲练习拼词与歌词默写，按歌曲及原歌词顺序学习，保留重复句。现收录 Galway Girl、God Is a Girl（Chillout Mix）、Hotel California、Yesterday Once More、Take Me Home, Country Roads 和 Loves Me Not（t.A.T.u.）：6首歌曲、53张场景卡、342句歌词与原唱片段，附中文译文。后续歌曲追加到同一卡组。原音频需摄影学英语353版或更高版本。",
-      "version": 9,
-      "photoCount": 53,
-      "wordCount": 342,
-      "packageURL": "https://piclex.v2fy.com/piclex-web/library/0a1ff2e2-3db0-4bb1-889a-b27b62798cbe/v9-39249cf0db903249/deck.piclexdeck",
-      "packageBytes": 36251864,
-      "packageSHA256": "39249cf0db90324959011dd78ab7355b5cb5c425db513072bc6d42ee22f576a1",
-      "coverURL": "https://piclex.v2fy.com/piclex-web/library/0a1ff2e2-3db0-4bb1-889a-b27b62798cbe/v9-39249cf0db903249/cover.jpg",
+      "description": "通过经典英语歌曲练习拼词与歌词默写，按用户提供的歌曲及歌词顺序学习，保留重复句。现收录 Galway Girl、God Is a Girl（Chillout Mix）、Hotel California、Yesterday Once More、Take Me Home, Country Roads、Loves Me Not（t.A.T.u.）和 The History Of Everything（Barenaked Ladies）：7首歌曲、59张场景卡、372句歌词与原唱片段，附中文译文。新歌按用户本地LRC保留原文，其中2句疑似转写错误及末句不完整已标注，尚未逐句人工试听。原音频需摄影学英语353版或更高版本。",
+      "version": 12,
+      "photoCount": 59,
+      "wordCount": 372,
+      "packageURL": "https://piclex.v2fy.com/public/subscriptions/classic-english-songs/versions/12/deck-30acdb0909c957d6.piclexdeck",
+      "packageBytes": 40288215,
+      "packageSHA256": "30acdb0909c957d63e17a5a85f1076ac4bf20c043ddd4278a58ceb55805c5d43",
+      "coverURL": "https://piclex.v2fy.com/public/subscriptions/classic-english-songs/versions/11/cover-5fbd162a687559d9.jpg",
       "access": "public",
       "covers": {
         "landscape": {
@@ -257,7 +261,7 @@
           "height": 1024,
           "bytes": 334799,
           "sha256": "05955bb6ca1c5db59d66711b4b84b8c2874b25fc98ddcf4ffcf5348c85a7cc46",
-          "url": "https://piclex.v2fy.com/piclex-web/library/0a1ff2e2-3db0-4bb1-889a-b27b62798cbe/v9-39249cf0db903249/cover-landscape.jpg"
+          "url": "https://piclex.v2fy.com/public/subscriptions/classic-english-songs/versions/11/cover-landscape-05955bb6ca1c5db5.jpg"
         },
         "portrait": {
           "mimeType": "image/jpeg",
@@ -265,33 +269,36 @@
           "height": 1536,
           "bytes": 349718,
           "sha256": "5fbd162a687559d9b1f973155d5f85b8f422a1eeb34d707fd87d692c699b4db3",
-          "url": "https://piclex.v2fy.com/piclex-web/library/0a1ff2e2-3db0-4bb1-889a-b27b62798cbe/v9-39249cf0db903249/cover-portrait.jpg"
+          "url": "https://piclex.v2fy.com/public/subscriptions/classic-english-songs/versions/11/cover-portrait-5fbd162a687559d9.jpg"
         }
       },
       "minimumIOS": "17.0",
       "sourceURL": "https://piclex.v2fy.com/public/subscriptions/classic-english-songs/feed.json",
       "progressAliases": [
+        "5f6a2d21bb067c99334f2ac974400d426c0c8b9b1623080fb24777935718bdf1",
         "fb90e3a2846db2b193ecca4ffff41f4dea90ee58aaf498859893803a01ef4c67",
         "092fe83de3492f3aefbc76f01c540ce96f6001b3ee2905e4ff2903b86c26bf52",
         "66f36957cb2ef0a5b9a5f0e70534836074bf31b1bf1de472eeb4722a0a7ce0cc",
         "c60d2b10263a6780052e2d36dec1803c21402e00af959272cec2cb3b3888bc51",
         "0debbd9d532e0885cd8ca36c997f2a7e5a34676079dc97c2f5f2d24dfa35caab",
         "1a488b732cb91bce7c6caa68e55de5eba4aed0f3b60592bc8d84c34f26ff344b",
-        "b0de796e5bd56e88ff21a58aa7c64481eed04d9cbd28f3a05084a0222cc8d5ba"
+        "b0de796e5bd56e88ff21a58aa7c64481eed04d9cbd28f3a05084a0222cc8d5ba",
+        "1131b3730051aa88f65061160e425e25dfe3b4282ef4bebfc1060cfd4ba02c18",
+        "f42f0faa71bc10eb50b9d1bb2b239d864ddbe1ef0ffb6a1d10d02197aecc9d24"
       ],
-      "learningSHA256": "5f6a2d21bb067c99334f2ac974400d426c0c8b9b1623080fb24777935718bdf1"
+      "learningSHA256": "1131b3730051aa88f65061160e425e25dfe3b4282ef4bebfc1060cfd4ba02c18"
     },
     {
       "deckID": "b33417a7-0f7e-4081-be35-2fe44d9d30c4",
       "title": "经典电影台词",
       "author": "zhaoolee",
       "description": "每张卡学习一句电影台词，配有原片画面、中译和一个学习词。现有300张，共300句不同台词，持续按每部电影五句更新。新增 300 段 DeepSeek Stella AI 生成的英文朗读。",
-      "version": 33,
+      "version": 34,
       "photoCount": 300,
       "wordCount": 1020,
-      "packageURL": "https://piclex.v2fy.com/public/subscriptions/classic-movie-quotes/versions/33/deck-efe8d94d61f83d77.piclexdeck",
-      "packageBytes": 62948411,
-      "packageSHA256": "efe8d94d61f83d772eb5935a73d5f21108748316e497d1e53451d205cee97fcc",
+      "packageURL": "https://piclex.v2fy.com/public/subscriptions/classic-movie-quotes/versions/34/deck-256999e2f1f64f8d.piclexdeck",
+      "packageBytes": 62956439,
+      "packageSHA256": "256999e2f1f64f8d8670f1a57edc42fb39a90c6a4b09094dffbd2b4d6619985a",
       "coverURL": "https://piclex.v2fy.com/public/subscriptions/classic-movie-quotes/versions/33/cover-531f32a58c785ee1.jpg",
       "access": "public",
       "covers": {
@@ -314,8 +321,8 @@
       },
       "minimumIOS": "17.0",
       "sourceURL": "https://piclex.v2fy.com/public/subscriptions/classic-movie-quotes/feed.json",
-      "learningSHA256": "f95edae0f1ebdfbf45a3fe5dfb33093b5eba8ced900672fe232c0cc6aaea197a",
       "progressAliases": [
+        "f95edae0f1ebdfbf45a3fe5dfb33093b5eba8ced900672fe232c0cc6aaea197a",
         "b23633d03cebe1e0595a735a07ba14d1aa49d0753b6eac90c6d3e6d57cf8fc05",
         "e1fd47b730eb15dc993b22821418dda4b1430ac317d01cfddfcccc2dad5073b8",
         "576adf6a93c47e92a198b50c9d9147f13918612f2f249f5817a0f28514a13a05",
@@ -360,20 +367,22 @@
         "baa1d3c020ac9f1b079280804d5d74783fb68c3dfa9cf2effc0bda228350d874",
         "a4f545017633a3bfe6dbbf0dda92f5c26e64bf10098e77dce1c979779ace384e",
         "cac92d054dd1ff1ee0fdca510fe5f0f198ba5aba5a7d88fc03541bf71c5e1575",
-        "af6a6a35588a8e50d48e1424d40517059b6ef03fcc4f06edc4d01cd1f0022075"
-      ]
+        "af6a6a35588a8e50d48e1424d40517059b6ef03fcc4f06edc4d01cd1f0022075",
+        "973974957d76800e050008ac13d4972b64411f5adf8a270a50435f519b068a61"
+      ],
+      "learningSHA256": "973974957d76800e050008ac13d4972b64411f5adf8a270a50435f519b068a61"
     },
     {
       "deckID": "3c2eaf10-f893-4de8-8e77-ee709cb1c800",
       "title": "经典电视剧台词",
       "author": "zhaoolee",
       "description": "从电视剧原片精选英语台词，搭配对应画面、中文翻译、重点表达与英文跟读音频。已收录《生活大爆炸》第 1 季及《老友记》全 10 季。",
-      "version": 8,
+      "version": 10,
       "photoCount": 760,
-      "wordCount": 1768,
-      "packageURL": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/versions/8/deck-bdec182406814ce2.piclexdeck",
-      "packageBytes": 79381156,
-      "packageSHA256": "bdec182406814ce29a96adba9f2a68d987a0e58dedcb0bceec000893ffbe84df",
+      "wordCount": 3653,
+      "packageURL": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/versions/10/deck-03afe4fcb9efda7b.piclexdeck",
+      "packageBytes": 80861327,
+      "packageSHA256": "03afe4fcb9efda7bb834c1ec46eabd38bff51c1407c875f3294ee0818fb85a3d",
       "coverURL": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/versions/8/cover-e8b6503ae6665577.jpg",
       "access": "public",
       "covers": {
@@ -396,14 +405,16 @@
       },
       "minimumIOS": "17.0",
       "sourceURL": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/feed.json",
-      "learningSHA256": "8a3669529741431226e78def1a1c3a6f434be92ee90332204d79e1fc61d79be3",
       "progressAliases": [
+        "8a3669529741431226e78def1a1c3a6f434be92ee90332204d79e1fc61d79be3",
         "e202167ac4907eb114f23ec04fcb7e4b639f50cb84f6471014b24ea2a8253ab3",
         "314d53ee5f8c0efcc807f767f641b44b803de9b773c02d6d376747a6bffe00cb",
         "4d98e0af1a8a45d850dcc3bf0350f55b10d78db70c58d485a93fb8249766f85a",
         "9344d9c4ca1d82fa255c87b455c03d4a23294b37869cf993547995e1f4b98bd4",
-        "5a92bca4f1766c3719ed07cae632d8c49990dbb8f9e14a8393b536d09f01f988"
-      ]
+        "5a92bca4f1766c3719ed07cae632d8c49990dbb8f9e14a8393b536d09f01f988",
+        "93dce7f7c12e6d70eb8cc7c7a9ad644398a496edc897f681ec61c7b65eb5c435"
+      ],
+      "learningSHA256": "3dcaba76df389e74c462ac780addc692a3daab953d262ad2e734802ffc925eae"
     }
   ]
 }
