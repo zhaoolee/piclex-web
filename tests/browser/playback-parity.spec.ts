@@ -55,14 +55,18 @@ test('errors, mode changes and leaving the page clear progress and reject old ca
  await page.evaluate(()=>window.dispatchEvent(new Event('pagehide')));await expect(button.locator('.playback-label')).toHaveText('播放句子');
  await emit(page,'start');await emit(page,'end');await expect(page.getByRole('progressbar',{name:'播放进度'})).toHaveCount(0);
 });
-async function fillFrames(page:Page,duration=700){
+async function fillFrames(page:Page,duration=700,controlledClock=false){
  await expect(page.locator('.playback-fill')).toBeVisible();
- return page.evaluate(duration=>new Promise<{time:number;value:number}[]>((resolve,reject)=>{
+ const capture=await page.evaluateHandle(duration=>({frames:new Promise<{time:number;value:number}[]>((resolve,reject)=>{
   const samples:{time:number;value:number}[]=[];const start=performance.now();
   // Collect enough actual frames even when a busy browser misses the nominal
   // window. Keep every distinct-value, monotonicity and per-frame step assertion.
   const sample=(time:number)=>{const fill=document.querySelector('.playback-fill');if(!fill){reject(Error('Missing playback fill'));return;}samples.push({time,value:new DOMMatrixReadOnly(getComputedStyle(fill).transform).a});if(time-start>=duration&&samples.length>=12)resolve(samples);else if(time-start>5000)reject(Error('Insufficient animation frames'));else requestAnimationFrame(sample);};requestAnimationFrame(sample);
- }),duration);
+ })}),duration);
+ try{
+  if(controlledClock)await page.clock.runFor(duration+34);
+  return await capture.evaluate(value=>value.frames);
+ }finally{await capture.dispose();}
 }
 function expectSmooth(samples:{time:number;value:number}[]){
  expect(new Set(samples.map(s=>s.value.toFixed(4))).size).toBeGreaterThan(8);
@@ -82,9 +86,15 @@ test('speech without boundary events animates continuously, freezes on pause and
  expect(Number(await bar.getAttribute('aria-valuenow'))).toBeLessThan(100);await emit(page,'end');await expect(bar).toHaveCount(0);
 });
 test('sparse speech boundaries calibrate the continuous fill without a visible jump',async({page},info)=>{
- await open(page);await mockSpeech(page);await press(page.locator('.playback-button'),!!info.project.use.hasTouch);await emit(page,'start');
- expectSmooth(await fillFrames(page,400));await emit(page,'boundary',-1,{charIndex:32});expectSmooth(await fillFrames(page,250));
- await emit(page,'boundary',-1,{charIndex:2});expectSmooth(await fillFrames(page,400));
+ await open(page);await mockSpeech(page);
+ // Keep synthetic boundary offsets independent of how long the runner takes
+ // to deliver browser commands. Still inspect the rendered transform on each frame.
+ const time=Date.now()+1000;
+ await page.clock.install({time:new Date(time-1000)});await page.clock.pauseAt(new Date(time));
+ await press(page.locator('.playback-button'),!!info.project.use.hasTouch);await emit(page,'start');
+ await page.clock.runFor(66);
+ expectSmooth(await fillFrames(page,400,true));await emit(page,'boundary',-1,{charIndex:32});expectSmooth(await fillFrames(page,250,true));
+ await emit(page,'boundary',-1,{charIndex:2});expectSmooth(await fillFrames(page,400,true));
  await page.getByRole('tab',{name:'练听力',exact:true}).click();await emit(page,'resume');await emit(page,'boundary',0,{charIndex:40});await expect(page.getByRole('progressbar',{name:'播放进度'})).toHaveCount(0);
 });
 test('reduced motion retains estimated speech progress and only the real end completes it',async({page},info)=>{
