@@ -30,7 +30,7 @@ async function experienceContent(photos:BackupPhoto[],existing:any,readStudies:R
   for(const [id,h] of Object.entries(state.history||{}))histories.set(id,h);
  }
  const progress=new Map<string,any>();
- for(const e of rows){if(e.nativeRecord)continue;const id=await stableID(e.id),at=e.at;
+ for(const e of rows){if(e.nativeRecord||e.kind==='practiceTime'||e.kind==='practiceGoal')continue;const id=await stableID(e.id),at=e.at;
   if(e.kind==='spelling'){
    const wordID=e.id.match(/([0-9a-f-]{36}:\d+)$/i)?.[1],word=wordID?words.get(wordID):null,draft=drafts.get(e.id),wordKey=e.wordKey||(word?practiceWordKey(word):'web-history');
    const result=e.result||draft?.result||'correct';content.events.push(spellingEvent(id,wordKey,result,at));

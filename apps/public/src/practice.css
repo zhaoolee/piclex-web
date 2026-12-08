@@ -81,6 +81,36 @@ body[data-practice=true] .app-tabs{position:absolute}
   backdrop-filter:blur(14px) saturate(.85);
   pointer-events:none;
 }
+.practice-timer{position:absolute;z-index:3;top:10px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;white-space:nowrap;padding:5px 10px;border:0;border-radius:16px;background:#000b;color:#fff;font-size:13px;font-weight:600;line-height:18px;font-variant-numeric:tabular-nums}
+.practice-timer::before{content:"";position:absolute;inset:-8px 0}
+.practice-timer::after{content:"";width:5px;height:5px;border:solid currentColor;border-width:0 1px 1px 0;transform:translateY(-1px) rotate(45deg)}
+.practice-timer:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.photo-browse:has(.audio-unlock) .practice-timer{left:clamp(65px,50%,calc(100% - var(--photo-right-inset,0px) - 173px))}
+.native-practice[data-fit-landscape-photo] .practice-timer{top:50%;left:max(72px,25%);transform:translate(-50%,-50%);max-height:calc(100% - 4px);padding-block:2px}
+.learning-dialog:has(.practice-goal-form){width:min(390px,calc(100% - 24px))}
+.practice-goal-form{display:grid;gap:12px;font-size:14px}
+.practice-goal-form p{margin:0;color:var(--muted)}
+.practice-goal-form :is([role=status],[role=alert]){color:var(--ink);font-weight:600}
+/* Daily goal meter: a flat iOS UIProgressView capsule. Each engine gets its own
+   track/fill pseudo-element, so the native bevel and inset shading stay off both. */
+.practice-goal-form progress{-webkit-appearance:none;appearance:none;display:block;width:100%;height:6px;border:0;border-radius:3px;background:#e5e5ea;box-shadow:none;overflow:hidden}
+.practice-goal-form progress::-webkit-progress-bar{background:#e5e5ea;border:0;border-radius:3px;box-shadow:none}
+.practice-goal-form progress::-webkit-progress-value{background:#007aff;border-radius:3px;box-shadow:none}
+.practice-goal-form progress::-moz-progress-bar{background:#007aff;border:0;border-radius:3px;box-shadow:none}
+:root[data-theme=dark] .practice-goal-form progress{background:#3a3a3c}
+:root[data-theme=dark] .practice-goal-form progress::-webkit-progress-bar{background:#3a3a3c}
+:root[data-theme=dark] .practice-goal-form progress::-webkit-progress-value{background:#0a84ff}
+:root[data-theme=dark] .practice-goal-form progress::-moz-progress-bar{background:#0a84ff}
+.practice-goal-progress{display:flex;align-items:center;gap:8px}
+.practice-goal-progress{justify-content:space-between;font-variant-numeric:tabular-nums}
+.practice-goal-options{min-inline-size:0;margin:0;padding:0;border:0}
+.practice-goal-options legend{padding:0;margin-block-end:8px}
+.practice-goal-options>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.practice-goal-options label{position:relative;display:grid;place-items:center;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap}
+.practice-goal-options input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.practice-goal-options label:has(input:checked){background:var(--button);color:var(--button-text);border-color:var(--button)}
+.practice-goal-options label:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+.practice-goal-form button{width:100%}
 .photo-open-icon svg{display:block;width:28px;height:28px}
 @media(hover:hover){.photo-open:hover .photo-open-icon{background:rgb(238 238 238 / 52%)}}
 .photo-open:focus-visible .photo-open-icon{outline:2px solid var(--ink);outline-offset:2px}

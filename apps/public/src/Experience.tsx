@@ -47,8 +47,8 @@ export function LevelPage({embedded=false,openGame,gameBusy=false,gameReady=true
   <h2>等级奖励</h2><div className="level-rewards">{rewards.map(r=><button className="level-reward" key={r.level} onClick={()=>setRewardLevel(r.level)} aria-label={`${r.title}，LV${r.level} ${xp.total>=r.level*(r.level+1)?'已解锁':'解锁'}`}><b>LV{r.level}</b><span>{r.title}<small>{r.web?'':'App 中使用'}</small></span><span>{xp.total>=r.level*(r.level+1)?'已解锁 · 去看看':`还需 ${r.level*(r.level+1)-xp.total} 经验`}</span><Icon name="forward"/></button>)}</div>
   <h2>等级与解锁</h2><div className="level-history">{levels.map(level=>{const reached=xp.milestones.some((m:{level:number})=>m.level===level)||xp.total>=level*(level+1);return <div key={level} className="level-milestone" data-reached={reached}><strong>LV{level}{level===xp.level&&<small>当前等级</small>}</strong><span>累计经验 {level*(level+1)} 点</span><small>{reached?'已达到':`再获得 ${Math.max(0,level*(level+1)-xp.total)} 点经验，点亮新玩法`}</small>{rewards.filter(r=>r.level===level).map(r=><button key={r.level} onClick={()=>setRewardLevel(r.level)}>{r.title} <Icon name="forward"/></button>)}</div>;})}</div>
   {!xp.milestones.length&&xp.level===0&&<p className="muted">获得 2 点经验，开启 LV1。</p>}
-  <h2>升级规则</h2><p className="muted">拼对单词 +1；拼句和听写 +3–6；跟读按匹配进度计分。薯薯求生与学习共用经验。</p>
-  <div className="experience-totals">{[['spelling','拼写'],['dictation','拼句与听写'],['reading','跟读'],['gameEarned','游戏获得'],['gameSpent','游戏消耗']].map(([k,title])=><div key={k}><span>{title}</span><strong>{k==='gameSpent'?'−':'+'}{xp.statistics[k]||0}</strong></div>)}</div>
+  <h2>升级规则</h2><p className="muted">练习每满 1 分钟 +1，达成每日练习目标另有奖励。拼对单词 +1，拼句和听写 +3–6，跟读按匹配进度计分。薯薯求生与学习共用经验。</p>
+  <div className="experience-totals">{[['practiceTime','练习时长'],['practiceGoal','每日练习目标'],['spelling','拼写'],['dictation','拼句与听写'],['reading','跟读'],['gameEarned','游戏获得'],['gameSpent','游戏消耗']].map(([k,title])=><div key={k}><span>{title}</span><strong>{k==='gameSpent'?'−':'+'}{xp.statistics[k]||0}</strong></div>)}</div>
   </div>
  </section>;
 }

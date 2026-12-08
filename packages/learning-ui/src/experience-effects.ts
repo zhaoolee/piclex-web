@@ -1,6 +1,7 @@
 import {makeFlight,flightPoint,symbols,MAX_PARTICLES} from './experience-flight.mjs';
 import {emojiSprite,prepareEmojiSprites,stopEmojiPreparation} from './emoji-sprites';
 export {prepareEmojiSprites as prepareExperienceEffects} from './emoji-sprites';
+const animalEmojiIndices=['🐶','🐱','🐼','🦊','🐸'].map(symbol=>symbols.indexOf(symbol));
 let canvas:HTMLCanvasElement|null=null,frame=0,particles:any[]=[];
 let animationMeter:Element|null=null,meterBounds:DOMRect|null=null,meterObserver:ResizeObserver|undefined;
 function invalidateMeterBounds(){meterBounds=null;}
@@ -27,7 +28,9 @@ export function clearExperienceEffects(){
 export function emitExperience(sources:DOMRect[],complete=false,perfect=false,effect='socialCode'){
  if(!sources.length||document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  prepareEmojiSprites();
- const origin=document.querySelector('.native-answer')?.getBoundingClientRect()||sources[0],photo=document.querySelector('.photo-browse')?.getBoundingClientRect()||origin;
+ const animals=effect==='animals';
+ const origin=animals?sources[0]:document.querySelector('.native-answer')?.getBoundingClientRect()||sources[0];
+ const photo=document.querySelector('.photo-browse')?.getBoundingClientRect()||origin;
  const meter=document.querySelector('.learning-experience');if(!meter)return;
  observeMeter(meter);
  meterBounds??=meter.getBoundingClientRect();
@@ -45,7 +48,11 @@ export function emitExperience(sources:DOMRect[],complete=false,perfect=false,ef
  if(canvas.width!==width)canvas.width=width;
  if(canvas.height!==height)canvas.height=height;
  const now=performance.now(),count=complete?32:Math.min(15,sources.length*5);
- for(let i=0;i<count&&particles.length<MAX_PARTICLES;i++){const flight=makeFlight({source:sources[i%sources.length],origin,photo,width:bounds?.right||innerWidth,leftBound:bounds?.left||0,perfect});particles.push({...flight,start:now,effect});}
+ for(let i=0;i<count&&particles.length<MAX_PARTICLES;i++){
+  const flight=makeFlight({source:sources[i%sources.length],origin,photo,width:bounds?.right||innerWidth,leftBound:bounds?.left||0,perfect});
+  if(animals)flight.emoji=animalEmojiIndices[i%animalEmojiIndices.length];
+  particles.push({...flight,start:now,effect});
+ }
  if(frame)return;
  const ctx=canvas.getContext('2d');if(!ctx){clearExperienceEffects();return;}
  const draw=(time:number)=>{
