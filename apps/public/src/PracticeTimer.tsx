@@ -4,7 +4,7 @@ import {defaultPracticeGoal,practiceGoalBonus,practiceGoalOptions,recordPractice
 import {emitExperience} from '../../../packages/learning-ui/src/experience-effects';
 import Dialog from './Dialog';
 
-const focusGraceMs=10_000;
+const maximumTickGapMs=10_000;
 type TimerStatus={seconds:number|null;goalMinutes:number;goalRewarded:boolean};
 
 function formatTime(seconds:number|null){
@@ -69,46 +69,46 @@ export function PracticeTimer({enabled,goalOpen,openGoal,closeGoal}:{enabled:boo
 
  useLayoutEffect(()=>{
   let mounted=true,pageShowing=true;
-  let lastTick:number|null=null,blurDeadline:number|null=null;
+  let lastTick:number|null=null;
   let interval:number|undefined,dayRefresh:number|undefined;
+
+  function canCount(){
+   return enabled&&pageShowing&&!document.hidden&&document.hasFocus();
+  }
   function save(end:number){
-   // A suspended browser can miss ticks even when it reports the window focused.
-   const start=lastTick===null?end:Math.max(Math.min(lastTick,end),end-focusGraceMs);
+   // A suspended browser can miss ticks while it still reports having focus.
+   const start=lastTick!==null&&end>=lastTick&&end-lastTick<=maximumTickGapMs?lastTick:end;
    if(lastTick!==null)lastTick=end;
    void recordPracticeTime(start,end).then(report=>{
     if(mounted)showReport(report);
    }).catch(()=>{if(mounted)setStatus(previous=>({...previous,seconds:null}));});
   }
-  function tick(now=Date.now()){
-   save(Math.min(now,blurDeadline??now));
-   if(blurDeadline!==null&&now>=blurDeadline)stop();
+  function tick(){
+   if(canCount())save(Date.now());
+   else stop();
   }
   function stop(){
    window.clearInterval(interval);
    interval=undefined;
    lastTick=null;
-   blurDeadline=null;
   }
   function pause(){
-   if(lastTick!==null)tick();
+   if(lastTick!==null)save(Date.now());
    stop();
   }
   function resume(){
-   if(!enabled||!pageShowing||document.hidden||!document.hasFocus())return;
-   const now=Date.now();
-   if(lastTick!==null)tick(now);
-   blurDeadline=null;
-   if(lastTick===null){
-    lastTick=now;
-    interval=window.setInterval(()=>tick(),1000);
-   }
-  }
-  function blur(){
-   if(lastTick!==null&&blurDeadline===null)blurDeadline=Date.now()+focusGraceMs;
+   if(!canCount())return;
+   // Reset the start time even if the browser missed its previous blur event.
+   stop();
+   lastTick=Date.now();
+   interval=window.setInterval(tick,1000);
   }
   function visibility(){
    if(document.hidden)pause();
-   else show();
+   else{
+    refreshDay();
+    resume();
+   }
   }
   function leave(){
    pageShowing=false;
@@ -117,8 +117,8 @@ export function PracticeTimer({enabled,goalOpen,openGoal,closeGoal}:{enabled:boo
   function refreshDay(){
    window.clearTimeout(dayRefresh);
    const now=Date.now(),midnight=new Date(now);
-   if(lastTick!==null)tick(now);
-   if(lastTick===null)save(now);
+   if(!canCount())stop();
+   save(now);
    midnight.setHours(24,0,0,0);
    dayRefresh=window.setTimeout(refreshDay,midnight.getTime()-now);
   }
@@ -128,20 +128,24 @@ export function PracticeTimer({enabled,goalOpen,openGoal,closeGoal}:{enabled:boo
    resume();
   }
   show();
-  window.addEventListener('blur',blur);
+  window.addEventListener('blur',pause);
   window.addEventListener('focus',resume);
   window.addEventListener('pagehide',leave);
   window.addEventListener('pageshow',show);
   document.addEventListener('visibilitychange',visibility);
+  document.addEventListener('freeze',leave);
+  document.addEventListener('resume',show);
   return ()=>{
    mounted=false;
    window.clearTimeout(dayRefresh);
    pause();
-   window.removeEventListener('blur',blur);
+   window.removeEventListener('blur',pause);
    window.removeEventListener('focus',resume);
    window.removeEventListener('pagehide',leave);
    window.removeEventListener('pageshow',show);
    document.removeEventListener('visibilitychange',visibility);
+   document.removeEventListener('freeze',leave);
+   document.removeEventListener('resume',show);
   };
  },[enabled,showReport]);
 

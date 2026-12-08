@@ -89,23 +89,46 @@ test('practice time awards each full minute to the level bar and survives naviga
  await expect(levelButton(page)).toHaveAccessibleName('等级 LV1，2 经验');
 });
 
-test('a visible blur gets ten seconds, a hidden page stops immediately, and focus resumes',async({page})=>{
+test('leaving a visible window or hiding the page pauses immediately and resumes without missing time',async({page})=>{
+ await installClock(page,new Date(2026,11,8,12));
+ await importDeck(page);
+ await runClock(page,59,'0:59');
+ await changePageState(page,'focus',false);
+ await runClock(page,30,'0:59');
+ await expect(levelButton(page)).toHaveAccessibleName('等级 LV0，0 经验');
+ await changePageState(page,'focus',true);
+ await runClock(page,1,'1:00');
+ await expect(levelButton(page)).toHaveAccessibleName('等级 LV0，1 经验');
+
+ await changePageState(page,'visibility',true);
+ await runClock(page,25,'1:00');
+ await changePageState(page,'visibility',false);
+ await runClock(page,3,'1:03');
+});
+
+test('missed focus events, browser suspension and history restores do not count time away',async({page})=>{
  await installClock(page,new Date(2026,11,8,12));
  await importDeck(page);
  await runClock(page,5,'0:05');
- await changePageState(page,'focus',false);
- await runClock(page,6,'0:11');
- await changePageState(page,'focus',true);
- await runClock(page,4,'0:15');
- await changePageState(page,'focus',false);
- await runClock(page,30,'0:25');
 
- await changePageState(page,'focus',true);
- await runClock(page,2,'0:27');
- await changePageState(page,'visibility',true);
- await runClock(page,25,'0:27');
- await changePageState(page,'visibility',false);
- await runClock(page,3,'0:30');
+ await page.evaluate(()=>{document.hasFocus=()=>false;});
+ await runClock(page,20,'0:05');
+ await page.evaluate(()=>{document.hasFocus=()=>true;window.dispatchEvent(new Event('focus'));});
+ await runClock(page,1,'0:06');
+
+ await page.evaluate(()=>document.dispatchEvent(new Event('freeze')));
+ await runClock(page,20,'0:06');
+ await page.evaluate(()=>document.dispatchEvent(new Event('resume')));
+ await runClock(page,1,'0:07');
+
+ await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true})));
+ await runClock(page,20,'0:07');
+ await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));
+ await runClock(page,1,'0:08');
+
+ await page.clock.fastForward(30_000);
+ await expect(practiceTimer(page)).toHaveText('今日练习 0:08');
+ await runClock(page,1,'0:09');
  await expect(levelButton(page)).toHaveAccessibleName('等级 LV0，0 经验');
 });
 
@@ -119,6 +142,8 @@ test('midnight resets today without removing earned experience or counting overl
  await setupPage(other);
  await other.goto(page.url());
  await expect(practiceTimer(other)).toHaveText('今日练习 1:00');
+ // Deliberately overlap two foreground reports to exercise the shared store.
+ await changePageState(page,'focus',true);
  await runClock(page,1,'1:01');
  await expect(practiceTimer(other)).toHaveText('今日练习 1:01');
 
