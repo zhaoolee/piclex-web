@@ -59,6 +59,7 @@ function subscribeToShortLandscape(update:()=>void){
  return()=>shortLandscape.removeEventListener('change',update);
 }
 const classicMovieDeckID='b33417a7-0f7e-4081-be35-2fe44d9d30c4';
+const classicTVDeckID='3c2eaf10-f893-4de8-8e77-ee709cb1c800';
 const modes=[['listening','随身听'],['chunks','词块拼句'],['free','自由听写']];
 const modules=[['spelling','拼单词'],['listening','练听力'],['speaking','练口语']];
 let acceptedSpellingSequence=0;
@@ -105,8 +106,8 @@ function BlurredTextToggle({text,className,textClassName,showLabel,hideLabel,ini
   <span className={textClassName} aria-hidden={hidden||undefined}>{text}</span>
  </button>;
 }
-function ListeningMovieTitle({title}:{title:string}){
- return <BlurredTextToggle text={title} className="listening-movie-title" textClassName="listening-movie-title-text" showLabel="显示电影名" hideLabel="隐藏电影名"/>;
+function ListeningCardTitle({title,episode}:{title:string;episode:boolean}){
+ return <BlurredTextToggle text={title} className="listening-movie-title" textClassName="listening-movie-title-text" showLabel={episode?'显示剧集标题':'显示电影名'} hideLabel={episode?'隐藏剧集标题':'隐藏电影名'}/>;
 }
 function DictationTranslation({text}:{text:string}){
  return <BlurredTextToggle text={text} className="dictation-translation" textClassName="dictation-translation-text" showLabel="显示中文译文" hideLabel="隐藏中文译文" initiallyHidden/>;
@@ -220,7 +221,8 @@ export default function NativePractice({deck,openGame,gameBusy,deckChoices,loadP
  const prompt=prompts[state.sentenceIndex],word=deck.words[state.index],draft=wordDraft(deck,state),sentence=prompt?(state.sentences[prompt.key]||newSentence(prompt)):null;
  const challengePrompt=state.sentenceFinished&&state.mode==='chunks'?prompts[sentenceIndexForMode(prompts,state.sentenceIndex,'free')]:null;
  const photoSource=word&&deck.images[word.imageIndex];
- const movieTitle=deck.id===classicMovieDeckID&&word?deck.photoTitles?.[word.imageIndex]:undefined;
+ const classicTV=deck.id===classicTVDeckID;
+ const listeningTitle=(classicTV||deck.id===classicMovieDeckID)&&word?deck.photoTitles?.[word.imageIndex]:undefined;
  // Free dictation shows the whole photo: no object rectangle, and an alt that matches.
  const photoFocus:Focus=freeDictation||!word?null:word.focus;
  const photoState=photoLoad&&photoLoad.source===photoSource?photoLoad.state:'loading';
@@ -612,7 +614,7 @@ export default function NativePractice({deck,openGame,gameBusy,deckChoices,loadP
      <PracticeTimer enabled={!panel&&(state.module!=='listening'||!!prompt&&!state.sentenceFinished)} goalOpen={panel==='goal'} openGoal={()=>openPanel('goal')} closeGoal={()=>setPanel(null)}/>
      {audio.blocked&&autoAudioScope&&<button className="audio-unlock" aria-label="开启声音，播放当前内容" title="点击开启声音" onClick={e=>{e.preventDefault();e.stopPropagation();retryCurrent();}} onPointerDown={e=>e.stopPropagation()}><MutedSpeakerIcon/></button>}
      <button className="photo-open" aria-label={photoState==='error'?'重新加载图片':'选择照片'} title={photoState==='error'?'重新加载图片':'选择照片，打开图库'} aria-haspopup={photoState==='error'?undefined:'dialog'} onClick={()=>{if(photoState==='error'){setPhotoRetry(n=>n+1);return;}if(Date.now()<suppressPhoto.current){suppressPhoto.current=0;return;}openPanel('gallery');}} onPointerDown={e=>{held.current.add(e.pointerId);if(held.current.size>1)openPanel('gallery');}} onPointerUp={e=>held.current.delete(e.pointerId)} onPointerCancel={()=>held.current.clear()}>{photoState!=='error'&&<span className="photo-open-icon" aria-hidden="true"><BookshelfIcon/></span>}</button></div>
-     {state.module==='spelling'?<div className="native-hint"><button aria-label={state.hiddenChinese?'显示中文提示':'隐藏中文提示'} aria-pressed={state.hiddenChinese} onClick={()=>dispatch({type:'preference',name:'hiddenChinese',value:!state.hiddenChinese})}><h1 className="native-hint-word" data-hidden={state.hiddenChinese}><span className="native-hint-word-text" aria-hidden={state.hiddenChinese||undefined}>{word.chinese}</span></h1><small>{word.phonetic}</small></button>{ambienceControl}</div>:state.module==='listening'?<div className="sentence-toolbar"><select aria-label="句子练习模式" value={state.mode} onChange={e=>setMode(e.target.value)}>{modes.map(([id,title])=><option key={id} value={id}>{title}</option>)}</select>{movieTitle&&<ListeningMovieTitle key={photoSource} title={movieTitle}/>}
+     {state.module==='spelling'?<div className="native-hint"><button aria-label={state.hiddenChinese?'显示中文提示':'隐藏中文提示'} aria-pressed={state.hiddenChinese} onClick={()=>dispatch({type:'preference',name:'hiddenChinese',value:!state.hiddenChinese})}><h1 className="native-hint-word" data-hidden={state.hiddenChinese}><span className="native-hint-word-text" aria-hidden={state.hiddenChinese||undefined}>{word.chinese}</span></h1><small>{word.phonetic}</small></button>{ambienceControl}</div>:state.module==='listening'?<div className="sentence-toolbar"><select aria-label="句子练习模式" value={state.mode} onChange={e=>setMode(e.target.value)}>{modes.map(([id,title])=><option key={id} value={id}>{title}</option>)}</select>{listeningTitle&&<ListeningCardTitle key={photoSource} title={listeningTitle} episode={classicTV}/>}
       {ambienceControl}</div>:null}
     </article>
     {state.module==='spelling'&&word.example&&<SentenceLine sentence={word.example} target={word.english} translation={word.exampleChinese} hidden={state.hiddenChinese} position={audio.position} open={()=>selectModule('speaking')}/>}
