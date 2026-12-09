@@ -65,6 +65,7 @@ const splitProgress={
 };
 
 export function splitTVLearningHash(hash){
+ if(typeof hash!=='string')return hash;
  const combined='#/deck/'+combinedTVDeckID;
  if(hash!==combined&&!hash.startsWith(combined+'?'))return hash;
  const params=new URLSearchParams(hash.slice(combined.length+1));

@@ -447,11 +447,10 @@ test('choosing a photo starts free dictation with empty writable slots',async({p
  await expect(first).toHaveValue('m');
 });
 
-test('Classic TV Quotes offers three independent decks and opens old links at the same scene',async({page})=>{
+test('Classic TV Quotes offers three independent decks',async({page})=>{
  await isolatePracticeAudio(page);
  const titles=['生活大爆炸 · The Big Bang Theory','破产姐妹 · 2 Broke Girls','老友记 · Friends'];
- const [big,girls,friends]=titles.map(title=>catalog.find((entry:{title:string})=>entry.title===title));
- const combined='3c2eaf10-f893-4de8-8e77-ee709cb1c800';
+ const [,girls,friends]=titles.map(title=>catalog.find((entry:{title:string})=>entry.title===title));
  await page.goto('/piclex-web/#/decks');
  const shelf=page.getByRole('region',{name:'经典电视剧台词',exact:true});
  await expect(shelf.getByRole('button')).toHaveCount(3);
@@ -466,10 +465,23 @@ test('Classic TV Quotes offers three independent decks and opens old links at th
  for(const title of titles)await expect(group.getByRole('button',{name:title,exact:true})).toBeVisible();
  await group.getByRole('button',{name:friends.title,exact:true}).click();
  await expect(page).toHaveURL(new RegExp('/deck/'+friends.id));
- for(const [oldPhoto,deck,photo] of [[134,friends,83],[1,big,1]] as const){
-  await page.goto('/piclex-web/#/deck/'+combined+'?module=listening&mode=free&photo='+oldPhoto);
+});
+
+test('legacy Classic TV links open the same scenes on initial load and on hash changes',async({page})=>{
+ await isolatePracticeAudio(page);
+ const combined='3c2eaf10-f893-4de8-8e77-ee709cb1c800';
+ const friends=catalog.find((entry:{title:string})=>entry.title==='老友记 · Friends');
+ const big=catalog.find((entry:{title:string})=>entry.title==='生活大爆炸 · The Big Bang Theory');
+ const oldLink=(photo:number)=>'#/deck/'+combined+'?module=listening&mode=free&photo='+photo;
+ const waitForPhoto=async(deckID:string,photo:number)=>{
+  await expect(page).toHaveURL(new RegExp('/deck/'+deckID+'\\?'));
+  await expect.poll(()=>parameters(page.url()).get('photo')).toBe(String(photo));
   await expect(page.getByRole('region',{name:'自由听写',exact:true})).toBeVisible();
-  await expect(page).toHaveURL(new RegExp('/deck/'+deck.id));
-  expect(parameters(page.url()).get('photo')).toBe(String(photo));
- }
+ };
+ await page.goto('/piclex-web/'+oldLink(134),{waitUntil:'domcontentloaded'});
+ await waitForPhoto(friends.id,83);
+ await page.evaluate(hash=>{location.hash=hash;},oldLink(208));
+ await waitForPhoto(friends.id,157);
+ await page.evaluate(hash=>{location.hash=hash;},oldLink(1));
+ await waitForPhoto(big.id,1);
 });

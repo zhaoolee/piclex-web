@@ -1,10 +1,11 @@
+import {splitTVLearningHash} from './classic-tv.mjs';
 import {reduceStudy,studyKey} from './study.mjs';
 import {promptsFor,promptIndex,sentenceIndexForMode} from './sentence.mjs';
 const member=(value,choices)=>choices.includes(value)?value:null;
 const positive=value=>/^[1-9]\d{0,8}$/.test(value||'')?Number(value):null;
 /** Hash parameters are locators, never imported answers or grades. */
 export function parseLearningURL(hash){
- const match=/^#\/deck\/([^?]+)(?:\?(.*))?$/.exec(hash);
+ const match=/^#\/deck\/([^?]+)(?:\?(.*))?$/.exec(splitTVLearningHash(hash));
  if(!match)return null;
  let id;try{id=decodeURIComponent(match[1]);}catch{return null;}
  const p=new URLSearchParams(match[2]);
