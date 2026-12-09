@@ -50,13 +50,13 @@ try {
       const jpeg = photo.mime === 'image/jpeg';
       let bytes = photo.bytes;
       let filename = `${photo.id}.${jpeg ? 'jpg' : 'png'}`;
-      // Practice already has separate image URLs. Reduce large JPEG transfers at
-      // the original dimensions without changing the downloadable archive.
+      // Keep large practice JPEGs within a 1280-pixel long edge for the Pages
+      // size budget. The downloadable archive keeps its original image bytes.
       if (jpeg && bytes.length >= 200_000) {
         const inputPath = join(temporary, 'practice-input.jpg');
         const outputPath = join(temporary, 'practice-output.jpg');
         await writeFile(inputPath, bytes);
-        execFileSync('convert', ['-limit', 'thread', '1', inputPath, '-auto-orient', '-interlace', 'Plane', '-quality', '88', outputPath],
+        execFileSync('convert', ['-limit', 'thread', '1', inputPath, '-auto-orient', '-resize', '1280x1280>', '-interlace', 'Plane', '-quality', '88', outputPath],
           { timeout: 15_000, stdio: ['ignore', 'pipe', 'pipe'] });
         const optimized = await readFile(outputPath);
         if (optimized.length < bytes.length) {
