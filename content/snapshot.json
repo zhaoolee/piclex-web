@@ -5,7 +5,8 @@
     "https://piclex.v2fy.com/public/subscriptions/nce2/feed.json",
     "https://piclex.v2fy.com/public/subscriptions/classic-english-songs/feed.json",
     "https://piclex.v2fy.com/public/subscriptions/classic-movie-quotes/feed.json",
-    "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/feed.json"
+    "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/feed.json",
+    "https://piclex.v2fy.com/public/subscriptions/2-broke-girls/feed.json"
   ],
   "decks": [
     {
@@ -433,6 +434,42 @@
       "minimumIOS": "17.0",
       "sourceURL": "https://piclex.v2fy.com/decks/source.json",
       "learningSHA256": "cbf225b60b75e714d1182ab1eda3283660614feb7c141926205d039a14037d83",
+      "progressAliases": []
+    },
+    {
+      "deckID": "3bb68f79-98ce-4932-982f-f76784fb359d",
+      "title": "经典电视剧台词 · 破产姐妹",
+      "description": "破产姐妹（2 Broke Girls）全六季 138 集。每集三句短台词，每张配有同场剧照、中英剧集标题、中文译文和英语跟读音频。",
+      "version": 1,
+      "photoCount": 414,
+      "wordCount": 414,
+      "minimumIOS": "17.0",
+      "author": "zhaoolee",
+      "access": "public",
+      "packageURL": "https://piclex.v2fy.com/public/subscriptions/2-broke-girls/versions/1/deck-6c5bb1df049eaffb.piclexdeck",
+      "packageSHA256": "6c5bb1df049eaffbcea79321a615d64571324c078f76fc961bf5a62fb96d8aa5",
+      "packageBytes": 35472642,
+      "coverURL": "https://piclex.v2fy.com/public/subscriptions/2-broke-girls/versions/1/cover.jpg",
+      "covers": {
+        "landscape": {
+          "mimeType": "image/jpeg",
+          "width": 1024,
+          "height": 576,
+          "bytes": 124904,
+          "sha256": "75ae933c4234c6515b11039f2f16c0a1ea9249a0a6acbe4a4539f5acb2874e0b",
+          "url": "https://piclex.v2fy.com/public/subscriptions/2-broke-girls/versions/1/cover-landscape.jpg"
+        },
+        "portrait": {
+          "mimeType": "image/jpeg",
+          "width": 446,
+          "height": 576,
+          "bytes": 64265,
+          "sha256": "1430e7b1700e579bdd7fa6b86d29fc743dce84f848ea7e0fca6493bc704c745a",
+          "url": "https://piclex.v2fy.com/public/subscriptions/2-broke-girls/versions/1/cover-portrait.jpg"
+        }
+      },
+      "sourceURL": "https://piclex.v2fy.com/public/subscriptions/2-broke-girls/feed.json",
+      "learningSHA256": "b564bc6e588ef7a81de5631a1245ee8272295f1c00fc03df8cb0ff9e1e9e0bb3",
       "progressAliases": []
     }
   ]
