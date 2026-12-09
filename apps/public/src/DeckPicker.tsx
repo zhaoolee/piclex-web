@@ -1,6 +1,7 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {onSubscriptionChange,listSubscriptions,updateSubscription} from './deck-subscriptions';
 import {readPreference} from './storage';
+import {classicTVTitle,splitTVDecks,tvShowLabel} from './tv-decks';
 
 export type DeckPickerChoice = {
  id:string;
@@ -92,8 +93,9 @@ export default function DeckPicker({choices,loadPurchaseChoices,selectedID,posit
    setStatuses(previous=>({...previous,[item.id]:message}));
   }finally{busy.current.delete(item.id);}
  }
- return <div className="practice-deck-list" role="group" aria-label="切换卡组">
-  {[...choices,...purchases.filter(paid=>!choices.some(item=>item.id===paid.id))].map(item=>{
+ const {before,tv,after}=splitTVDecks(choices);
+ function renderChoice(item:DeckPickerChoice){
+   const show=tvShowLabel(item.id);
    const expanded=open===item.id;
    const index=item.id===selectedID?position:positions[item.id]??savedPositions[item.id]??0;
    const percent=item.wordCount>0?Math.round(100*Math.max(0,Math.min(1,index/item.wordCount))):0;
@@ -110,6 +112,7 @@ export default function DeckPicker({choices,loadPurchaseChoices,selectedID,posit
       {(!item.hasCoverTitle||!item.cover||coverFailed)&&<span className="practice-deck-cover-title">{item.title}</span>}
       {item.id===selectedID&&<span className="deck-selection-mark">✓</span>}
      </span>
+     {show&&<span className="practice-tv-show">{show}</span>}
     </button>
     <div className="practice-deck-footer">
      <span className="practice-deck-percent" aria-label={`${item.title}学习进度 ${percent}%`}>{percent}%</span>
@@ -125,6 +128,14 @@ export default function DeckPicker({choices,loadPurchaseChoices,selectedID,posit
      </div>
     </div>
    </article>;
-  })}
+ }
+ return <div className="practice-deck-list" role="group" aria-label="切换卡组">
+  {before.map(renderChoice)}
+  {tv.length>0&&<section className="practice-tv-group" aria-label={classicTVTitle}>
+   <h3>{classicTVTitle}</h3>
+   <div className="practice-deck-list">{tv.map(renderChoice)}</div>
+  </section>}
+  {after.map(renderChoice)}
+  {purchases.filter(paid=>!choices.some(item=>item.id===paid.id)).map(renderChoice)}
  </div>;
 }

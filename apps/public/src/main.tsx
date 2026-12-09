@@ -1,5 +1,6 @@
 import {installSubscription,onSubscriptionChange} from './deck-subscriptions';
 import {savedDeckPosition,type DeckPickerChoice} from './DeckPicker';
+import {classicTVTitle,splitTVDecks,tvShowLabel} from './tv-decks';
 import type {SourceDeck} from './deck-source';
 import {defaultCaptureID,defaultCaptureTitle,isDefaultCapture,groupCapturedDecks} from '../../../packages/practice/src/capture-group.mjs';
 import {readPhotos} from '../../../packages/backup/src/photos.mjs';
@@ -305,6 +306,11 @@ function App() {
   const settings=<Settings cards={cards} ready={ready} error={error} theme={theme} setTheme={setTheme} importFile={()=>file.current?.click()} exportDeck={id=>{void (async()=>downloadDeck(cache.get(id)||await localDeck(id)))().catch(e=>setNotice(e.message));}} openDeck={go} openGame={()=>void openGame()} gameBusy={gameBusy} gameDeckID={gameDeckID} setGameDeckID={id=>{setGameDeckID(id);setLabDeck(null);}} notify={setNotice}/>;
   const featured = cards.find(card => !card.local);
   const cover = (card: Card, role: "landscape" | "portrait") => { const path = card.covers?.[role] || card.covers?.landscape || card.covers?.portrait || card.cover; return card.local ? path : asset(path); };
+  const {before:libraryBefore,tv:libraryTV,after:libraryAfter}=splitTVDecks(cards);
+  const renderLibraryCard=(card:Card)=><button className="deck-card" key={card.id} onClick={()=>go(card.id)}>
+    <div className="deck-cover"><img src={cover(card,'portrait')} alt={card.title} loading="lazy"/></div>
+    <div className="deck-caption"><h3>{tvShowLabel(card.id)||card.title}</h3><Icon name="arrow"/><p>{card.description}</p><span>{card.local?'我的卡组 · ':''}{card.photoCount?`${card.photoCount} 张卡片 · `:''}{card.count} 个词</span></div>
+  </button>;
   const deckChoices:DeckPickerChoice[]=cards.map(card=>{
     const loaded=cache.get(card.id),fingerprint=loaded?.fingerprint||card.learningFingerprint||
       (card.id===defaultCaptureID?defaultCaptureID:card.fingerprint);
@@ -327,7 +333,13 @@ function App() {
           try { await navigator.clipboard.writeText(location.href); setNotice('练习链接已复制。'); } catch { setNotice('请复制浏览器地址栏中的练习链接。'); }
         }}/> : !showLibrary ? <main className={!ready?"empty-state load-screen":"empty-state"}>{!ready?<LoadProgress label="正在准备学习" progress={null}/>:<><h1>还没有可用卡组</h1><button className="primary" onClick={()=>file.current?.click()}>导入卡组文件</button></>}</main> : <main className="home">
       <section className="hero"><div className="hero-copy"><p className="eyebrow">EVERYDAY SCENES. EVERYDAY ENGLISH.</p><h1>把眼前的生活，<br/><span>变成英语。</span></h1><p className="hero-description">从一张照片开始。看见场景，听见发音，<br className="desktop-break"/>亲手拼出那个词，让记忆有画面。</p><button className="primary" disabled={!featured} onClick={() => featured && go(featured.id)}>开始练习 <Icon name="arrow"/></button><p className="hero-note">免费体验 · 无需登录 · 进度保存在浏览器</p></div><button className="hero-photo" disabled={!featured} onClick={() => featured && go(featured.id)} aria-label={featured ? `开始${featured.title}卡组` : "正在加载公开卡组"}>{featured && <><img src={cover(featured, "landscape")} alt={featured.title}/><span className="hero-photo-label"><span>{featured.photoCount} 个场景 · {featured.count} 个词</span><strong>{featured.title} <Icon name="arrow"/></strong></span></>}</button></section>
-      <section className="decks-section" aria-labelledby="decks-title"><div className="section-title"><div><p className="eyebrow">YOUR NEXT SMALL DISCOVERY</p><h2 id="decks-title">今天，想学哪套卡组？</h2></div><button className="text-button" onClick={() => file.current?.click()} disabled={importing || !ready}><Icon name="upload"/>{importing ? '正在导入…' : '导入自己的卡组'}</button></div><div className="deck-grid">{cards.map((card) => <button className="deck-card" key={card.id} onClick={() => go(card.id)}><div className="deck-cover"><img src={cover(card, "portrait")} alt={card.title} loading="lazy"/></div><div className="deck-caption"><h3>{card.title}</h3><Icon name="arrow"/><p>{card.description}</p><span>{card.local ? '我的卡组 · ' : ''}{card.photoCount ? `${card.photoCount} 张卡片 · ` : ''}{card.count} 个词</span></div></button>)}</div>{loading && <p role="status">正在加载卡组…</p>}<p className="import-note">支持 App 导出的 .piclexdeck 文件，最多 128 MiB。照片只保存在当前浏览器。</p></section>
+      <section className="decks-section" aria-labelledby="decks-title"><div className="section-title"><div><p className="eyebrow">YOUR NEXT SMALL DISCOVERY</p><h2 id="decks-title">今天，想学哪套卡组？</h2></div><button className="text-button" onClick={() => file.current?.click()} disabled={importing || !ready}><Icon name="upload"/>{importing ? '正在导入…' : '导入自己的卡组'}</button></div><div className="deck-grid">
+        {libraryBefore.map(renderLibraryCard)}
+        {libraryTV.length>0&&<section className="library-tv-group" aria-labelledby="library-tv-title">
+          <h3 id="library-tv-title">{classicTVTitle}</h3><div className="deck-grid">{libraryTV.map(renderLibraryCard)}</div>
+        </section>}
+        {libraryAfter.map(renderLibraryCard)}
+      </div>{loading && <p role="status">正在加载卡组…</p>}<p className="import-note">支持 App 导出的 .piclexdeck 文件，最多 128 MiB。照片只保存在当前浏览器。</p></section>
       <section className="home-app"><div className="app-icon"><img src={asset("brand/app-icon.png")} alt=""/></div><div><h2>你的照片，就是你的词书。</h2><p>用摄影学英语 iPhone App 拍照制卡，在自己的生活里持续练习。</p></div><a className="secondary" href={appStore} target="_blank" rel="noreferrer">探索 iPhone App <Icon name="arrow"/></a></section>
     </main>}
     </div>
