@@ -327,7 +327,6 @@ body[data-practice=true] .toast button{pointer-events:auto}
 .practice-tv-group{grid-column:1/-1}
 .practice-tv-group h3{font-size:17px;margin:0 2px 8px}
 .practice-tv-show{font-size:14px;font-weight:600;line-height:1.35}
-.learning-dialog .dialog-body>header>.gallery-tv-shortcut{width:auto;min-height:44px;padding:4px 8px;color:var(--ink);font-size:13px;line-height:1.25}
 .practice-deck-option{display:flex;flex-direction:column;gap:8px;min-width:0;width:100%;padding:0;text-align:left;border:0;border-radius:8px;background:transparent;color:var(--ink)}
 .practice-deck-cover{display:block;position:relative;width:100%;aspect-ratio:2/3;overflow:hidden;border-radius:8px;background:var(--surface)}
 .practice-deck-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--surface)}

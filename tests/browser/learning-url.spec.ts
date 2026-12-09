@@ -83,9 +83,9 @@ test('a long free dictation scrolls below the stationary photo and gallery butto
 });
 test('photo picker opens at the current photo on every visit',async({page},info)=>{
  await isolatePracticeAudio(page);
- const tv=catalog.find((entry:{title:string})=>entry.title==='经典电视剧台词');
+ const tv=catalog.find((entry:{title:string})=>entry.title==='老友记 · Friends');
  const television=JSON.parse(fs.readFileSync('apps/public/public/'+tv.payload,'utf8'));
- const photoNumber=134;
+ const photoNumber=83;
  const word=television.words.find((item:{imageIndex:number;example:string})=>item.imageIndex===photoNumber-1&&item.example.trim());
  const last=television.photos.length;
  expect(word).toBeTruthy();
@@ -447,28 +447,29 @@ test('choosing a photo starts free dictation with empty writable slots',async({p
  await expect(first).toHaveValue('m');
 });
 
-test('find 2 Broke Girls in Classic TV Quotes alongside Friends',async({page})=>{
+test('Classic TV Quotes offers three independent decks and opens old links at the same scene',async({page})=>{
  await isolatePracticeAudio(page);
- const classic=catalog.find((entry:{title:string})=>entry.title==='经典电视剧台词');
- const girls=catalog.find((entry:{title:string})=>entry.title==='经典电视剧台词 · 破产姐妹');
+ const titles=['生活大爆炸 · The Big Bang Theory','破产姐妹 · 2 Broke Girls','老友记 · Friends'];
+ const [big,girls,friends]=titles.map(title=>catalog.find((entry:{title:string})=>entry.title===title));
+ const combined='3c2eaf10-f893-4de8-8e77-ee709cb1c800';
  await page.goto('/piclex-web/#/decks');
  const shelf=page.getByRole('region',{name:'经典电视剧台词',exact:true});
- await expect(shelf.getByRole('button',{name:/2 Broke Girls/})).toBeVisible();
- await shelf.getByRole('button',{name:/Friends/}).click();
- await expect(page).toHaveURL(new RegExp('/deck/'+classic.id));
+ await expect(shelf.getByRole('button')).toHaveCount(3);
+ for(const name of [/The Big Bang Theory/,/2 Broke Girls/,/Friends/]){
+  await expect(shelf.getByRole('button',{name})).toBeVisible();
+ }
+ await shelf.getByRole('button',{name:/2 Broke Girls/}).click();
+ await expect(page).toHaveURL(new RegExp('/deck/'+girls.id));
  await page.getByRole('button',{name:'当前卡组，学习设置',exact:true}).click();
  const picker=page.getByRole('dialog',{name:'选择卡组'});
  const group=picker.getByRole('region',{name:'经典电视剧台词',exact:true});
- await expect(group.getByRole('button',{name:classic.title,exact:true})).toBeVisible();
- await expect(group.getByRole('button',{name:girls.title,exact:true})).toBeVisible();
- await picker.getByRole('button',{name:'关闭',exact:true}).click();
-
- await page.goto('/piclex-web/#/deck/'+classic.id+'?module=listening&mode=free&photo=134');
- await page.locator('.photo-open-icon').click();
- const gallery=page.getByRole('dialog',{name:'选择照片'});
- const shortcut=gallery.getByRole('button',{name:'破产姐妹 · 2 Broke Girls'});
- await expect(shortcut).toBeInViewport();
- await shortcut.click();
- await expect(page).toHaveURL(new RegExp('/deck/'+girls.id));
- await expect(page.getByRole('button',{name:'当前卡组，学习设置',exact:true})).toBeVisible();
+ for(const title of titles)await expect(group.getByRole('button',{name:title,exact:true})).toBeVisible();
+ await group.getByRole('button',{name:friends.title,exact:true}).click();
+ await expect(page).toHaveURL(new RegExp('/deck/'+friends.id));
+ for(const [oldPhoto,deck,photo] of [[134,friends,83],[1,big,1]] as const){
+  await page.goto('/piclex-web/#/deck/'+combined+'?module=listening&mode=free&photo='+oldPhoto);
+  await expect(page.getByRole('region',{name:'自由听写',exact:true})).toBeVisible();
+  await expect(page).toHaveURL(new RegExp('/deck/'+deck.id));
+  expect(parameters(page.url()).get('photo')).toBe(String(photo));
+ }
 });

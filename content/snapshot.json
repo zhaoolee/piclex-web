@@ -5,8 +5,7 @@
     "https://piclex.v2fy.com/public/subscriptions/nce2/feed.json",
     "https://piclex.v2fy.com/public/subscriptions/classic-english-songs/feed.json",
     "https://piclex.v2fy.com/public/subscriptions/classic-movie-quotes/feed.json",
-    "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/feed.json",
-    "https://piclex.v2fy.com/public/subscriptions/2-broke-girls/feed.json"
+    "https://piclex.v2fy.com/public/subscriptions/tv-series/feed.json"
   ],
   "decks": [
     {
@@ -374,71 +373,26 @@
       "learningSHA256": "973974957d76800e050008ac13d4972b64411f5adf8a270a50435f519b068a61"
     },
     {
-      "deckID": "3c2eaf10-f893-4de8-8e77-ee709cb1c800",
-      "title": "经典电视剧台词",
+      "deckID": "832401ae-3629-5cd5-a83e-cdb64e13dd65",
+      "title": "生活大爆炸 · The Big Bang Theory",
       "author": "zhaoolee",
-      "description": "从电视剧原片精选英语台词，搭配对应画面、中文翻译、重点表达与英文跟读音频。已收录《生活大爆炸》第 1 季及《老友记》全 10 季。",
-      "version": 13,
-      "photoCount": 760,
-      "wordCount": 3653,
-      "packageURL": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/versions/13/deck-e99d13f147a459df.piclexdeck",
-      "packageBytes": 80964322,
-      "packageSHA256": "e99d13f147a459dfa197100ee6f566fb5bfacef8efe931e72927a5112f6cd2a0",
-      "coverURL": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/versions/8/cover-e8b6503ae6665577.jpg",
-      "access": "public",
-      "covers": {
-        "landscape": {
-          "mimeType": "image/jpeg",
-          "width": 1536,
-          "height": 1024,
-          "bytes": 216134,
-          "sha256": "ff1b043d61d7ee14080cf0a0a0d21e730ead10eb2be731ed918df7c5f87e7a77",
-          "url": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/versions/8/cover-landscape-ff1b043d61d7ee14.jpg"
-        },
-        "portrait": {
-          "mimeType": "image/jpeg",
-          "width": 1024,
-          "height": 1536,
-          "bytes": 275066,
-          "sha256": "e8b6503ae666557706195ec0222c484d720fcff4bcb4518684134097e6c8d459",
-          "url": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/versions/8/cover-portrait-e8b6503ae6665577.jpg"
-        }
-      },
-      "minimumIOS": "17.0",
-      "sourceURL": "https://piclex.v2fy.com/public/subscriptions/classic-tv-quotes/feed.json",
-      "progressAliases": [
-        "3dcaba76df389e74c462ac780addc692a3daab953d262ad2e734802ffc925eae",
-        "8a3669529741431226e78def1a1c3a6f434be92ee90332204d79e1fc61d79be3",
-        "e202167ac4907eb114f23ec04fcb7e4b639f50cb84f6471014b24ea2a8253ab3",
-        "314d53ee5f8c0efcc807f767f641b44b803de9b773c02d6d376747a6bffe00cb",
-        "4d98e0af1a8a45d850dcc3bf0350f55b10d78db70c58d485a93fb8249766f85a",
-        "9344d9c4ca1d82fa255c87b455c03d4a23294b37869cf993547995e1f4b98bd4",
-        "5a92bca4f1766c3719ed07cae632d8c49990dbb8f9e14a8393b536d09f01f988",
-        "93dce7f7c12e6d70eb8cc7c7a9ad644398a496edc897f681ec61c7b65eb5c435"
-      ],
-      "learningSHA256": "8484660ba4dbd7bdc174c3392203412bed0858276b58e9cd5412353c953ca15e"
-    },
-    {
-      "deckID": "bcf54ec3-2483-4dc0-88f5-fa9b1a11944d",
-      "title": "办公室交谈",
-      "description": "五个办公室日常场景，练习介绍自己、问候同事、确认姓名、介绍同事和结束闲聊。每张卡包含四轮中英对白和四个附美式音标的实用表达。",
+      "description": "The Big Bang Theory 第 1 季全 17 集，共 51 张台词卡。每张配原剧画面、中英集名、中文译文与英语音频。",
       "version": 1,
-      "photoCount": 5,
-      "wordCount": 20,
-      "packageBytes": 1889361,
-      "packageSHA256": "63ff7c5b5835a4ae504b3b250139846cc07b413a71a9ae3edba6e8f8aedbade5",
-      "coverURL": "https://piclex.v2fy.com/decks/bcf54ec3-2483-4dc0-88f5-fa9b1a11944d/v1-63ff7c5b5835a4ae/cover.jpg",
-      "author": "摄影学英语",
+      "photoCount": 51,
+      "wordCount": 108,
       "access": "public",
-      "packageURL": "https://piclex.v2fy.com/decks/bcf54ec3-2483-4dc0-88f5-fa9b1a11944d/v1-63ff7c5b5835a4ae/deck.piclexdeck",
       "minimumIOS": "17.0",
-      "sourceURL": "https://piclex.v2fy.com/decks/source.json",
-      "learningSHA256": "cbf225b60b75e714d1182ab1eda3283660614feb7c141926205d039a14037d83",
+      "packageURL": "https://piclex.v2fy.com/decks/832401ae-3629-5cd5-a83e-cdb64e13dd65/v1-0068a40fbe48d74e/deck.piclexdeck",
+      "packageBytes": 7094761,
+      "packageSHA256": "0068a40fbe48d74e6a7eacf5afa0fa1b0532c52d2553d32d5d6b526d4b1ed853",
+      "coverURL": "https://piclex.v2fy.com/decks/832401ae-3629-5cd5-a83e-cdb64e13dd65/v1-0068a40fbe48d74e/cover.jpg",
+      "sourceURL": "https://piclex.v2fy.com/public/subscriptions/tv-series/feed.json",
+      "learningSHA256": "faf673395d7352c9a9f07139ddab88e41713d0367e1b1723ecb8b3dfeadf03fc",
       "progressAliases": []
     },
     {
       "deckID": "3bb68f79-98ce-4932-982f-f76784fb359d",
-      "title": "经典电视剧台词 · 破产姐妹",
+      "title": "破产姐妹 · 2 Broke Girls",
       "description": "破产姐妹（2 Broke Girls）全六季 138 集。每集三句短台词，每张配有同场剧照、中英剧集标题、中文译文和英语跟读音频。",
       "version": 1,
       "photoCount": 414,
@@ -468,8 +422,44 @@
           "url": "https://piclex.v2fy.com/public/subscriptions/2-broke-girls/versions/1/cover-portrait.jpg"
         }
       },
-      "sourceURL": "https://piclex.v2fy.com/public/subscriptions/2-broke-girls/feed.json",
+      "sourceURL": "https://piclex.v2fy.com/public/subscriptions/tv-series/feed.json",
       "learningSHA256": "b564bc6e588ef7a81de5631a1245ee8272295f1c00fc03df8cb0ff9e1e9e0bb3",
+      "progressAliases": []
+    },
+    {
+      "deckID": "a13a7875-da4c-5aad-a45c-76357e92dee3",
+      "title": "老友记 · Friends",
+      "author": "zhaoolee",
+      "description": "Friends 全 10 季共 236 集，共 709 张台词卡。每张配原剧画面、中英集名、中文译文与英语音频。",
+      "version": 1,
+      "photoCount": 709,
+      "wordCount": 3545,
+      "access": "public",
+      "minimumIOS": "17.0",
+      "packageURL": "https://piclex.v2fy.com/decks/a13a7875-da4c-5aad-a45c-76357e92dee3/v1-007fc35f3fc9c7f6/deck.piclexdeck",
+      "packageBytes": 73214592,
+      "packageSHA256": "007fc35f3fc9c7f6bcca8e995ddcae75d2167d893d7f7d0ab68c2658805c1b5b",
+      "coverURL": "https://piclex.v2fy.com/decks/a13a7875-da4c-5aad-a45c-76357e92dee3/v1-007fc35f3fc9c7f6/cover.jpg",
+      "sourceURL": "https://piclex.v2fy.com/public/subscriptions/tv-series/feed.json",
+      "learningSHA256": "d90408e63979a15c9336b474a1bd6459008f73dca6b4a0c8af83f23522ed2e83",
+      "progressAliases": []
+    },
+    {
+      "deckID": "bcf54ec3-2483-4dc0-88f5-fa9b1a11944d",
+      "title": "办公室交谈",
+      "description": "五个办公室日常场景，练习介绍自己、问候同事、确认姓名、介绍同事和结束闲聊。每张卡包含四轮中英对白和四个附美式音标的实用表达。",
+      "version": 1,
+      "photoCount": 5,
+      "wordCount": 20,
+      "packageBytes": 1889361,
+      "packageSHA256": "63ff7c5b5835a4ae504b3b250139846cc07b413a71a9ae3edba6e8f8aedbade5",
+      "coverURL": "https://piclex.v2fy.com/decks/bcf54ec3-2483-4dc0-88f5-fa9b1a11944d/v1-63ff7c5b5835a4ae/cover.jpg",
+      "author": "摄影学英语",
+      "access": "public",
+      "packageURL": "https://piclex.v2fy.com/decks/bcf54ec3-2483-4dc0-88f5-fa9b1a11944d/v1-63ff7c5b5835a4ae/deck.piclexdeck",
+      "minimumIOS": "17.0",
+      "sourceURL": "https://piclex.v2fy.com/decks/source.json",
+      "learningSHA256": "cbf225b60b75e714d1182ab1eda3283660614feb7c141926205d039a14037d83",
       "progressAliases": []
     }
   ]

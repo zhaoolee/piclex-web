@@ -11,6 +11,7 @@ import {writePhotos} from '../../../packages/backup/src/photos.mjs';
 import {BackupJob,asBlob} from '../../../packages/backup/src/streaming.mjs';
 import {backupState,type BackupPhoto} from './backup-store';
 import {parseLearningURL} from '../../../packages/practice/src/learning-url.mjs';
+import {splitTVLearningHash} from '../../../packages/practice/src/classic-tv.mjs';
 import {useAppearancePalette} from './appearance';
 import Settings from './Settings';
 import GlassTabs from './GlassTabs';
@@ -71,7 +72,7 @@ const backupPhotos=new Map<string,BackupPhoto>();
 const captureCards=new Map<string,Card & {addedAt:number;firstWord:string}>();
 let captureRevision=0;
 let deletedPhotoIDs=new Set<string>();
-function route() { return parseLearningURL(location.hash)?.id||''; }
+function route() { return parseLearningURL(splitTVLearningHash(location.hash))?.id||''; }
 function go(id = '') { location.hash = id ? `/deck/${encodeURIComponent(id)}` : '/learn'; }
 function browseDecks(){location.hash='/decks';}
 function screen(){const path=location.hash.slice(1);return path==='/settings/lab'?'lab':path.startsWith('/settings/level')?'level':path.startsWith('/settings')?'settings':path.startsWith('/deck/')||path.startsWith('/decks')||path.startsWith('/learn')?'learn':'capture';}
@@ -158,7 +159,12 @@ function App() {
   const file = useRef<HTMLInputElement>(null);
   useEffect(() => { document.documentElement.dataset.theme = dark ? 'dark' : 'light'; writePreference('piclex-web.theme',theme); }, [dark,theme]);
   useEffect(() => {
-    const update = () => { stopSpeaking(); setSelected(route()); setPage(screen()); setShowLibrary(location.hash==='#/decks'); setError(''); };
+    const migrateTVLink=()=>{
+      const destination=splitTVLearningHash(location.hash);
+      if(destination!==location.hash)history.replaceState(history.state,'',destination);
+    };
+    migrateTVLink();
+    const update = () => { migrateTVLink(); stopSpeaking(); setSelected(route()); setPage(screen()); setShowLibrary(location.hash==='#/decks'); setError(''); };
     window.addEventListener('hashchange', update);
     // A link can arrive after the initial render but before this subscription.
     // Reconcile the live URL after subscribing so that navigation is never lost.

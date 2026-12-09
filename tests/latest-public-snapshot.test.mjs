@@ -65,3 +65,11 @@ test('updated and new official decks resolve root-relative assets before validat
     assert.throws(()=>mergePublished(snapshot,sources),/公开卡组内容校验失败/);
   }
 });
+
+test('the combined Classic TV deck stays out of the Web catalog after its split',()=>{
+ const sources=feeds(),source=sources.get(snapshot.decks[0].sourceURL);
+ source.decks.push({...source.decks[0],deckID:'3c2eaf10-f893-4de8-8e77-ee709cb1c800',title:'经典电视剧台词'});
+ const next=mergePublished(snapshot,sources).snapshot;
+ assert.equal(next.decks.length,snapshot.decks.length);
+ assert.ok(!next.decks.some(deck=>deck.deckID==='3c2eaf10-f893-4de8-8e77-ee709cb1c800'));
+});

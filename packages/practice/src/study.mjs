@@ -1,4 +1,5 @@
 import {restoreCaptureStudy} from './capture-group.mjs';
+import {readCombinedTVStudy} from './classic-tv.mjs';
 import {resolve,mismatch,convertPrompt,fixed} from '../../learning-ui/src/spelling.mjs';
 import {promptsFor,promptIndex,sentenceIndexForMode,nextSentenceIndex,newSentence,reduceSentence,checkSentence,writtenWords,isGuidedWordEditable} from './sentence.mjs';
 export function newStudy(deck){return {version:2,fingerprint:deck.fingerprint,index:0,round:0,presentation:0,module:'spelling',mode:'chunks',rate:1,quick:false,hiddenChinese:false,words:{},history:{},sentences:{},sentenceIndex:0,sentenceFinished:false,pending:null};}
@@ -33,7 +34,8 @@ export function restoreStudyFromStorage(deck, read) {
   const saved = read(`piclex-web.study.v2.${fingerprint}`), legacy = read(`piclex-web.progress.v1.${fingerprint}`);
   if (saved?.fingerprint === fingerprint || legacy?.fingerprint === fingerprint) return {...restoreStudy({...deck, fingerprint}, saved, legacy), fingerprint: deck.fingerprint};
  }
- return newStudy(deck);
+ const split=readCombinedTVStudy(deck,read);
+ return split?restoreStudy(deck,split):newStudy(deck);
 }
 export function restoreStudy(deck,saved,legacy){
  const fresh=newStudy(deck);

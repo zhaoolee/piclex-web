@@ -99,7 +99,7 @@ test('Galway Girl preloads the next recording and advances without a new network
 
 
 test('free dictation downloads current and next recordings before replay and reuses the current clip',async({page})=>{
- const tv=catalog.find((item:any)=>item.id==='3c2eaf10-f893-4de8-8e77-ee709cb1c800');
+ const tv=catalog.find((item:any)=>item.id==='832401ae-3629-5cd5-a83e-cdb64e13dd65');
  const tvDeck=JSON.parse(fs.readFileSync('apps/public/public/'+tv.payload,'utf8'));
  const [first,next]=tvDeck.words.filter((word:{audio?:{path:string}})=>word.audio);
  const loadedPaths=[first.audio.path,next.audio.path];
@@ -128,7 +128,7 @@ test('free dictation downloads current and next recordings before replay and reu
 });
 
 test('free dictation streams past a slow preload and advances its replay bar from the real clip',async({page},info)=>{
- const tv=catalog.find((item:any)=>item.id==='3c2eaf10-f893-4de8-8e77-ee709cb1c800');
+ const tv=catalog.find((item:any)=>item.id==='a13a7875-da4c-5aad-a45c-76357e92dee3');
  const deck=JSON.parse(fs.readFileSync('apps/public/public/'+tv.payload,'utf8'));
  const word=deck.words.find((item:any)=>item.occurrenceID==='FR-sarcastic-comment');
  expect(word?.audio?.path).toBeTruthy();

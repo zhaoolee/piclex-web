@@ -1,5 +1,6 @@
 import {execFileSync} from 'node:child_process';
 import {validateSnapshot} from '../packages/deck-format/src/public.mjs';
+import {combinedTVDeckID} from '../packages/practice/src/classic-tv.mjs';
 
 const hash=/^[0-9a-f]{64}$/;
 const officialSource='https://piclex.v2fy.com/decks/source.json';
@@ -78,7 +79,7 @@ export function mergePublished(snapshot,feeds,previousCatalogs=[]){
     const feed=feeds.get(url);
     if(feed?.format!=='com.piclex.deck-source'||feed.schemaVersion!==1||!Array.isArray(feed.decks))throw Error(`Invalid public source: ${url}`);
     for(const published of feed.decks){
-      if(published?.access!=='public'||existing.has(published.deckID))continue;
+      if(published?.access!=='public'||published.deckID===combinedTVDeckID||existing.has(published.deckID))continue;
       if(decks.some(deck=>deck.deckID===published.deckID))throw Error(`Duplicate new public deck: ${published.deckID}`);
       decks.push(publishedDeck(published,url));
       changed.push(`${published.title}: new public deck v${published.version}`);

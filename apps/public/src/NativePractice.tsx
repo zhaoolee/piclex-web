@@ -5,7 +5,7 @@ import usePositionSync from './usePositionSync';
 import {PhotoCache} from '../../../packages/learning-ui/src/photo-cache';
 import {upcomingPhotos} from '../../../packages/practice/src/upcoming-photos.mjs';
 import DeckPicker,{type DeckPickerChoice} from './DeckPicker';
-import {brokeGirlsDeckID,classicTVDeckID,tvShowLabel} from './tv-decks';
+import {tvShowLabel} from './tv-decks';
 import {recordPortableStudy,portableHistory} from './practice-progress';
 import {applyLearningURL,learningHash,parseLearningURL} from '../../../packages/practice/src/learning-url.mjs';
 import usePageViewport from './usePageViewport';
@@ -223,10 +223,8 @@ export default function NativePractice({deck,openGame,gameBusy,deckChoices,loadP
  const challengePrompt=state.sentenceFinished&&state.mode==='chunks'?prompts[sentenceIndexForMode(prompts,state.sentenceIndex,'free')]:null;
  const photoSource=word&&deck.images[word.imageIndex];
  const photoTitle=word?deck.photoTitles?.[word.imageIndex]:undefined;
- const showEpisodeTitle=deck.id===classicTVDeckID||/\(2 Broke Girls S\d{2}E\d{2}\)$/.test(photoTitle??'');
+ const showEpisodeTitle=!!tvShowLabel(deck.id)||/\((?:Friends|The Big Bang Theory|2 Broke Girls) S\d{2}E\d{2}\)$/.test(photoTitle??'');
  const listeningTitle=showEpisodeTitle||deck.id===classicMovieDeckID?photoTitle:undefined;
- const relatedTVDeck=deck.id===classicTVDeckID?brokeGirlsDeckID:deck.id===brokeGirlsDeckID?classicTVDeckID:undefined;
- const tvShortcut=deckChoices.find(choice=>choice.id===relatedTVDeck);
  // Free dictation shows the whole photo: no object rectangle, and an alt that matches.
  const photoFocus:Focus=freeDictation||!word?null:word.focus;
  const photoState=photoLoad&&photoLoad.source===photoSource?photoLoad.state:'loading';
@@ -641,9 +639,7 @@ export default function NativePractice({deck,openGame,gameBusy,deckChoices,loadP
   {!complete&&(state.module==='spelling'||state.module==='listening'&&state.mode==='free'&&!!prompt&&!state.sentenceFinished&&!allWordsShown)&&<VirtualKeyboard active={active} press={pressVirtualKey} lettersOnly />}
   {panel==='download'&&<DeckDownload close={()=>setPanel(null)} installed={installedDecks} save={saveDownloaded}/>}
   {panel==='level'&&<Dialog title="我的等级" close={()=>setPanel(null)}><LevelPage embedded openGame={openGame} gameBusy={gameBusy} learn={()=>{setPanel(null);selectModule('spelling');}}/></Dialog>}
-  {(panel==='gallery'||panel==='settings')&&<Dialog title={panel==='gallery'?'选择照片':'选择卡组'} reveal={panel==='gallery'?".native-photo-grid > [aria-pressed='true']":undefined}
-   action={panel==='gallery'&&tvShortcut?<button className="gallery-tv-shortcut" onClick={()=>{audio.stop();setPanel(null);selectDeck(tvShortcut.id);}}>{tvShowLabel(tvShortcut.id)}</button>:undefined}
-   close={()=>setPanel(null)}>{panel==='settings'?<DeckPicker choices={deckChoices} loadPurchaseChoices={loadPurchaseChoices} selectedID={deck.id} position={state.index} notify={notify} select={id=>{audio.stop();setPanel(null);selectDeck(id);}}/>:<><div className="gallery-tools"><button className="native-button" aria-label="分享卡组" onClick={share}><Icon name="share"/></button><button className="native-button" aria-label="下载卡组" onClick={download}>↓</button></div><div className="native-photo-grid">{deck.images.map((src,imageIndex)=>{
+  {(panel==='gallery'||panel==='settings')&&<Dialog title={panel==='gallery'?'选择照片':'选择卡组'} reveal={panel==='gallery'?".native-photo-grid > [aria-pressed='true']":undefined} close={()=>setPanel(null)}>{panel==='settings'?<DeckPicker choices={deckChoices} loadPurchaseChoices={loadPurchaseChoices} selectedID={deck.id} position={state.index} notify={notify} select={id=>{audio.stop();setPanel(null);selectDeck(id);}}/>:<><div className="gallery-tools"><button className="native-button" aria-label="分享卡组" onClick={share}><Icon name="share"/></button><button className="native-button" aria-label="下载卡组" onClick={download}>↓</button></div><div className="native-photo-grid">{deck.images.map((src,imageIndex)=>{
     const first=deck.words.findIndex(w=>w.imageIndex===imageIndex),title=deck.photoTitles?.[imageIndex];
     const label=`照片 ${imageIndex+1}`;
     return <button key={src} title={title} aria-label={title?`${label}，${title}`:label} aria-pressed={word?.imageIndex===imageIndex} onClick={()=>selectGalleryWord(word?.imageIndex===imageIndex?state.index:first)}>

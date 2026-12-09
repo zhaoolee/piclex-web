@@ -109,7 +109,7 @@ export default function DeckPicker({choices,loadPurchaseChoices,selectedID,posit
       <span className="practice-deck-placeholder">▧</span>
       {item.cover&&!coverFailed&&<img src={item.cover} alt="" loading="lazy"
        onError={()=>setMissingCovers(previous=>new Set(previous).add(item.cover))}/>}
-      {(!item.hasCoverTitle||!item.cover||coverFailed)&&<span className="practice-deck-cover-title">{item.title}</span>}
+      {!show&&(!item.hasCoverTitle||!item.cover||coverFailed)&&<span className="practice-deck-cover-title">{item.title}</span>}
       {item.id===selectedID&&<span className="deck-selection-mark">✓</span>}
      </span>
      {show&&<span className="practice-tv-show">{show}</span>}

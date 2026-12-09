@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newStudy,reduceStudy,restoreStudy,studyKey} from '../packages/practice/src/study.mjs';
+import {newStudy,reduceStudy,restoreStudy,restoreStudyFromStorage,studyKey} from '../packages/practice/src/study.mjs';
+import {combinedTVDeckID,bigBangDeckID,friendsDeckID,splitTVLearningHash} from '../packages/practice/src/classic-tv.mjs';
 import {promptsFor} from '../packages/practice/src/sentence.mjs';
 import {parseLearningURL,applyLearningURL,learningHash} from '../packages/practice/src/learning-url.mjs';
 const deck={id:'deck / ? 中文',fingerprint:'test',words:[
@@ -77,4 +78,29 @@ test('shared sentences preserve the active word, focus box and progress independ
  const original={...newStudy(shared),index:3,module:'listening',mode:'listening',sentenceIndex:promptsFor(shared).findLastIndex(p=>p.wordIndex===1)};
  const restored=applyLearningURL(shared,newStudy(shared),parseLearningURL(learningHash(shared,original)));
  assert.equal(restored.index,3);assert.equal(restored.sentenceIndex,original.sentenceIndex);
+});
+
+test('old Classic TV links keep the exercise and point to the same episode after the split',()=>{
+ const link=photo=>parseLearningURL(splitTVLearningHash(`#/deck/${combinedTVDeckID}?module=listening&mode=free&photo=${photo}&word=scene%3A0`));
+ assert.deepEqual([link(51).id,link(51).photo],[bigBangDeckID,51]);
+ assert.deepEqual([link(52).id,link(52).photo],[friendsDeckID,1]);
+ const final=link(760);
+ assert.deepEqual([final.id,final.photo,final.module,final.mode,final.word],[friendsDeckID,709,'listening','free','scene:0']);
+ assert.equal(splitTVLearningHash('#/decks'),'#/decks');
+});
+
+test('the Friends split restores V13 drafts and remaps cursors without replacing newer progress',()=>{
+ const legacy='8484660ba4dbd7bdc174c3392203412bed0858276b58e9cd5412353c953ca15e';
+ const next={...deck,id:friendsDeckID,fingerprint:'d90408e63979a15c9336b474a1bd6459008f73dca6b4a0c8af83f23522ed2e83'};
+ const history={b:{mastered:true,mistakes:[1]},foreign:{mastered:true,mistakes:[]}};
+ const saved={...newStudy({fingerprint:legacy}),index:109,sentenceIndex:51,history,
+  words:{b:{input:'be',hadMistake:false,result:null}}};
+ const read=key=>key.endsWith(legacy)?saved:null;
+ const migrated=restoreStudyFromStorage(next,read);
+ assert.equal(migrated.index,1);
+ assert.equal(migrated.sentenceIndex,0);
+ assert.equal(migrated.words.b.input,'be');
+ assert.deepEqual(migrated.history,{b:history.b});
+ assert.equal(restoreStudyFromStorage(next,key=>key.endsWith(next.fingerprint)?newStudy(next):read(key)).index,0);
+ assert.equal(saved.index,109);
 });
